@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人物提示词图鉴 · Character Prompt Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="cps-shell">
+    <header class="cps-header">
+      <div class="cps-brand-row">
+        <div class="cps-brand">
+          <img src="/assets/logo.svg" alt="" class="cps-logo" />
+          <div>
+            <h1>人物提示词图鉴</h1>
+            <p class="cps-sub" id="statsLine">正在加载词典...</p>
+          </div>
+        </div>
+        <div class="cps-header-actions">
+          <button class="cps-icon-btn" id="btnThemeToggle" title="切换明/暗主题">◐</button>
+        </div>
+      </div>
+
+      <nav class="cps-tabs" role="tablist">
+        <button class="cps-tab active" data-tab="dict">查词拼装</button>
+        <button class="cps-tab" data-tab="outfits">视觉图鉴</button>
+        <button class="cps-tab" data-tab="styles">精选风格<span class="cps-badge" id="styleCountBadge">52</span></button>
+        <button class="cps-tab" data-tab="chars">角色模板<span class="cps-badge" id="charCountBadge">120</span></button>
+        <button class="cps-tab" data-tab="reverse">拉图反推</button>
+        <button class="cps-tab" data-tab="tools">反查与收藏</button>
+      </nav>
+    </header>
+
+    <main class="cps-main">
+      <!-- Tab 1: 查词拼装 -->
+      <section class="cps-panel active" id="panel-dict">
+        <div class="cps-sticky-top">
+          <div class="cps-search-bar">
+            <input id="dictSearch" type="search" placeholder="直接搜中文/英文（如：拉夫领、长发、双马尾、cowboy）..." autocomplete="off" />
+            <label class="cps-toggle">
+              <input type="checkbox" id="chkIncludeFull" checked />
+              <span>含3.1万全量</span>
+            </label>
+          </div>
+          <div class="cps-breadcrumb" id="dictBreadcrumb" hidden></div>
+          <div class="cps-result-meta" id="dictMeta"></div>
+        </div>
+        <div class="cps-nav-list" id="dictNavList"></div>
+        <div class="cps-term-list" id="dictList"></div>
+        <div class="cps-load-more-wrap" id="loadMoreWrap" hidden>
+          <button class="cps-btn cps-btn-ghost" id="btnLoadMore">加载更多词条</button>
+        </div>
+      </section>
+
+      <!-- Tab 2: 服饰图鉴 -->
+      <section class="cps-panel" id="panel-outfits">
+        <div class="cps-tip-banner">
+          点击任意服饰看结构详解与穿搭避坑，点「+ 穿上」直接加入拼装台；也可以在任意词条详情里上传本机参考图扩充图鉴。
+        </div>
+        <div class="cps-pills" id="outfitFilterPills">
+          <button class="cps-pill active" data-of="all">全部实图</button>
+          <button class="cps-pill" data-of="hair">发型造型</button>
+          <button class="cps-pill" data-of="outfit_set">服饰套装</button>
+          <button class="cps-pill" data-of="outfit_part">领口袖裙</button>
+          <button class="cps-pill" data-of="accessory">鞋袜配饰</button>
+          <button class="cps-pill" data-of="custom">我的贴图</button>
+        </div>
+        <div class="cps-pills cps-sub-pills" id="outfitSubPills" hidden></div>
+        <div class="cps-pills cps-sub-pills cps-leaf-pills" id="outfitLeafPills" hidden></div>
+        <div class="cps-result-meta" id="outfitMeta"></div>
+        <div class="cps-outfit-grid" id="outfitGrid"></div>
+        <div class="cps-load-more-wrap" id="outfitLoadMoreWrap" hidden>
+          <button class="cps-btn cps-btn-ghost" id="btnOutfitLoadMore">加载更多实图</button>
+        </div>
+      </section>
+
+      <!-- Tab 3: 精选风格 (52 套) -->
+      <section class="cps-panel" id="panel-styles">
+        <div class="cps-search-bar">
+          <input id="styleSearch" type="search" placeholder="搜画风，如：赛璐璐、厚涂、像素、哥特、敦煌、黑潮..." autocomplete="off" />
+        </div>
+        <div class="cps-pills" id="styleFamilyPills"></div>
+        <div class="cps-result-meta" id="styleMeta"></div>
+        <div class="cps-style-list" id="styleList"></div>
+      </section>
+
+      <!-- Tab 4: 角色模板 (120 位) -->
+      <section class="cps-panel" id="panel-chars">
+        <div class="cps-tip-banner">
+          不配图轻量化模板：按大类与二级分组筛选，点「导入拼装台」可与 52 套画风自由混搭；展开卡片还可复制去角色名的纯外貌 Tag。
+        </div>
+        <div class="cps-search-bar">
+          <input id="charSearch" type="search" placeholder="搜角色名、作品、别名或特征（如：伊蕾娜、锦亚澄、白毛、魔女）..." autocomplete="off" />
+        </div>
+        <div class="cps-pills" id="charCatPills"></div>
+        <div class="cps-pills cps-sub-pills" id="charSubPills" hidden></div>
+        <div class="cps-result-meta" id="charMeta"></div>
+        <div class="cps-style-list" id="charList"></div>
+        <div class="cps-load-more-wrap" id="charLoadMoreWrap" hidden>
+          <button class="cps-btn cps-btn-ghost" id="btnCharLoadMore">加载更多角色</button>
+        </div>
+      </section>
+
+      <!-- Tab 5: 拉图反推 -->
+      <section class="cps-panel" id="panel-reverse">
+        <div class="cps-dropzone" id="reverseDropzone" tabindex="0">
+          <input type="file" id="reverseFileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+          <div class="cps-drop-icon">🖼️</div>
+          <div class="cps-drop-title">拖入参考图、点此选图，或直接按 Ctrl+V 粘贴截图</div>
+          <div class="cps-drop-sub">自动秒读 PNG 内嵌元数据 · 支持调用 Antigravity 深度视觉反推画风与详细人物词</div>
+        </div>
+
+        <div id="reverseWorkspace" hidden>
+          <div class="cps-card cps-rev-preview-card">
+            <img id="revPreviewImg" class="cps-rev-thumb" alt="参考图预览" />
+            <div class="cps-rev-actions">
+              <div class="cps-rev-status" id="revStatusText">已载入图片</div>
+              <div class="cps-btn-row">
+                <button class="cps-btn cps-btn-primary" id="btnSendReverseAgent">交给 Antigravity 深度反推</button>
+                <button class="cps-btn" id="btnRunReverseApi">API 直连反推</button>
+                <button class="cps-btn cps-btn-ghost" id="btnResetReverse">换一张</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cps-card" id="revMetadataCard" hidden>
+            <div class="cps-card-head">
+              <strong>检测到原图内嵌元数据 (<span id="revMetaSource"></span>)</strong>
+              <button class="cps-btn cps-btn-sm" id="btnImportMeta">导入拼装台</button>
+            </div>
+            <pre class="cps-code-box" id="revMetaText"></pre>
+          </div>
+
+          <div class="cps-card" id="revResultCard" hidden>
+            <div class="cps-card-head">
+              <strong id="revStyleName">风格诊断结果</strong>
+              <div class="cps-btn-row">
+                <button class="cps-btn cps-btn-sm cps-btn-primary" id="btnCopyRevZh">复制中文词</button>
+                <button class="cps-btn cps-btn-sm" id="btnCopyRevEn">复制英文Tag</button>
+                <button class="cps-btn cps-btn-sm" id="btnImportRevTags">导入拼装台</button>
+                <button class="cps-btn cps-btn-sm" id="btnSaveRevAsStyle">存为风格</button>
+              </div>
+            </div>
+            <p class="cps-rev-summary" id="revStyleSummary"></p>
+            <div class="cps-breakdown" id="revBreakdown"></div>
+            <div class="cps-field-label">Gemini 详细中文提示词</div>
+            <textarea class="cps-textarea" id="revGeminiZh" rows="4" readonly></textarea>
+            <div class="cps-field-label">英文 Tag 提示词</div>
+            <textarea class="cps-textarea" id="revEnTags" rows="3" readonly></textarea>
+            <div class="cps-field-label">建议负向避坑词</div>
+            <textarea class="cps-textarea" id="revNegTags" rows="2" readonly></textarea>
+          </div>
+
+          <details class="cps-details">
+            <summary>手动粘贴回填结果 / 复制反推指令</summary>
+            <div class="cps-details-body">
+              <div class="cps-field-label">标准反推指令（自动发送失败时可复制粘贴到左侧聊天）</div>
+              <textarea class="cps-textarea" id="revAgentPromptBox" rows="3" readonly></textarea>
+              <button class="cps-btn cps-btn-sm" id="btnCopyAgentPrompt">复制指令</button>
+              <div class="cps-field-label">把 Antigravity 输出的 JSON 或提示词粘到此处解析</div>
+              <textarea class="cps-textarea" id="revManualInput" rows="3" placeholder="粘贴 JSON 或反推文本..."></textarea>
+              <button class="cps-btn cps-btn-sm cps-btn-primary" id="btnSaveManualRev">解析并保存结果</button>
+            </div>
+          </details>
+        </div>
+
+        <details class="cps-details">
+          <summary>可选设置：直连 Gemini API Key（仅存本机，不进仓库）</summary>
+          <div class="cps-details-body">
+            <div class="cps-field-label">Gemini API Key <span id="apiKeyState" class="cps-muted"></span></div>
+            <input type="password" id="inpGeminiKey" class="cps-input" placeholder="AIza...（留空则使用免费 Antigravity 对话视觉通道）" />
+            <div class="cps-field-label">视觉模型</div>
+            <input type="text" id="inpGeminiModel" class="cps-input" value="gemini-2.5-flash" />
+            <div class="cps-btn-row">
+              <button class="cps-btn cps-btn-sm cps-btn-primary" id="btnSaveApiConfig">保存到本机</button>
+              <button class="cps-btn cps-btn-sm cps-btn-ghost" id="btnClearApiKey">清除 Key</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Tab 5: 反查与收藏 -->
+      <section class="cps-panel" id="panel-tools">
+        <div class="cps-card">
+          <div class="cps-card-head">
+            <strong>长词反查翻译器</strong>
+            <div class="cps-btn-row">
+              <button class="cps-btn cps-btn-sm cps-btn-primary" id="btnParseLongPrompt">逐条拆解翻译</button>
+              <button class="cps-btn cps-btn-sm" id="btnImportParsed">全部导入拼装台</button>
+            </div>
+          </div>
+          <textarea class="cps-textarea" id="longPromptInput" rows="3" placeholder="粘贴网上抄来的长提示词，如：1girl, solo, cowboy shot, {corset}, ruff collar, (cel shading:1.2)..."></textarea>
+          <div class="cps-parsed-list" id="parsedList"></div>
+        </div>
+
+        <div class="cps-card">
+          <div class="cps-card-head">
+            <strong>黑潮餐馆 · Endesga 69 主色板速查</strong>
+            <span class="cps-muted">点色块复制 HEX</span>
+          </div>
+          <div class="cps-semantic-row" id="semanticPaletteRow"></div>
+          <div class="cps-palette-grid" id="paletteGrid"></div>
+          <div class="cps-shift-table" id="shiftTable"></div>
+        </div>
+
+        <div class="cps-card">
+          <div class="cps-card-head">
+            <strong>我的收藏组合（可导出发给 Alvin）</strong>
+            <div class="cps-btn-row">
+              <button class="cps-btn cps-btn-sm cps-btn-primary" id="btnSaveFav">收藏当前拼装</button>
+              <button class="cps-btn cps-btn-sm" id="btnExportJson">导出 JSON</button>
+              <label class="cps-btn cps-btn-sm">
+                导入 JSON
+                <input type="file" id="inpImportJson" accept=".json" hidden />
+              </label>
+            </div>
+          </div>
+          <div id="favList" class="cps-fav-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部可折叠拼装抽屉 -->
+    <footer class="cps-composer" id="composerBar">
+      <div class="cps-composer-summary" id="composerToggleRow">
+        <div class="cps-composer-left">
+          <span class="cps-dot"></span>
+          <strong>拼装台</strong>
+          <span class="cps-pill-mini" id="composerCount">0 词</span>
+          <span class="cps-active-style" id="composerStyleName">未套画风</span>
+        </div>
+        <div class="cps-composer-quick">
+          <button class="cps-btn cps-btn-sm cps-btn-primary" id="btnQuickCopy">一键复制</button>
+          <button class="cps-btn cps-btn-sm" id="btnQuickSend">发给对话</button>
+          <button class="cps-icon-btn" id="btnToggleComposer" title="展开/收起拼装台">▲</button>
+        </div>
+      </div>
+
+      <div class="cps-composer-body" id="composerBody" hidden>
+        <div class="cps-mode-row">
+          <div class="cps-seg" id="outputModeSeg">
+            <button class="active" data-mode="gemini">Gemini 中文</button>
+            <button data-mode="nai">英文 Tag (NAI {})</button>
+            <button data-mode="sd">英文 Tag (SD ())</button>
+          </div>
+          <div class="cps-btn-row">
+            <button class="cps-btn cps-btn-xs" id="btnClearStyle" title="清除套用的画风模板">清画风</button>
+            <button class="cps-btn cps-btn-xs cps-btn-danger" id="btnClearAll">清空</button>
+          </div>
+        </div>
+
+        <div class="cps-chips-label">正向词（点按调权/切换，×删除）</div>
+        <div class="cps-chip-box" id="posChips"></div>
+        <div class="cps-chips-label">负向避坑词</div>
+        <div class="cps-chip-box" id="negChips"></div>
+
+        <div class="cps-field-label">实时输出预览</div>
+        <textarea class="cps-textarea cps-output-box" id="outputPreview" rows="4" readonly></textarea>
+        <div class="cps-btn-row cps-output-actions">
+          <button class="cps-btn cps-btn-primary" id="btnCopyOutput">一键复制提示词</button>
+          <button class="cps-btn" id="btnCopyNegOnly">仅复制负向词</button>
+          <button class="cps-btn" id="btnSendToChat">发送到左侧对话框</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 词条百科详解弹窗抽屉 -->
+    <div class="cps-modal-backdrop" id="detailModal" hidden>
+      <div class="cps-modal">
+        <div class="cps-modal-head">
+          <div>
+            <h2 id="detZh">词条中文</h2>
+            <div class="cps-det-en" id="detEn">english tag</div>
+          </div>
+          <button class="cps-icon-btn" id="btnCloseDetail">✕</button>
+        </div>
+        <div class="cps-modal-body" id="detailBody"></div>
+        <div class="cps-modal-foot">
+          <label class="cps-btn cps-btn-sm cps-btn-ghost">
+            📷 本地贴参考图
+            <input type="file" id="inpCustomImg" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+          </label>
+          <div class="cps-btn-row">
+            <button class="cps-btn cps-btn-sm" id="btnDetCopyZh">复制中文</button>
+            <button class="cps-btn cps-btn-sm" id="btnDetCopyEn">复制英文</button>
+            <button class="cps-btn cps-btn-sm" id="btnDetAddNeg">+ 负向</button>
+            <button class="cps-btn cps-btn-sm cps-btn-primary" id="btnDetAddPos">+ 拼装</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cps-toast" id="toast" hidden></div>
+  </div>
+
+  <!-- 数据分片按顺序加载 -->
+  <script src="/data/curated_core.js"></script>
+  <script src="/data/curated_fashion.js"></script>
+  <script src="/data/curated_action.js"></script>
+  <script src="/data/curated_ext1.js"></script>
+  <script src="/data/curated_ext2.js"></script>
+  <script src="/data/curated_ext3.js"></script>
+  <script src="/data/curated_ext4_hair.js"></script>
+  <script src="/data/curated_ext5_outfit.js"></script>
+  <script src="/data/curated_ext6_acc_mat.js"></script>
+  <script src="/data/curated_ext7_face_body.js"></script>
+  <script src="/data/curated_ext8_act_comp_light_neg.js"></script>
+  <script src="/data/curated_ext9_anime_girl_outfits.js"></script>
+  <script src="/data/style_presets_1.js"></script>
+  <script src="/data/style_presets_2.js"></script>
+  <script src="/data/char_templates_1.js"></script>
+  <script src="/data/char_templates_2.js"></script>
+  <script src="/data/char_templates_3.js"></script>
+  <script src="/data/char_templates_4.js"></script>
+  <script src="/data/dict_full.js"></script>
+  <script src="/data/visual_map.js"></script>
+  <script src="/svg_guides.js"></script>
+  <script src="/taxonomy.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
