@@ -563,6 +563,13 @@
     $('styleCountBadge').textContent = String(all.length);
   }
 
+  function getStylePreviewUrl(s) {
+    if (!s) return '';
+    if (s.previewImg) return s.previewImg;
+    if (s.id && !String(s.id).startsWith('custom_')) return `/assets/styles/${s.id}.webp`;
+    return '';
+  }
+
   function renderStyles() {
     const all = getAllStyles();
     const q = state.styleQuery.trim().toLowerCase();
@@ -572,14 +579,16 @@
       const hay = `${s.name} ${s.enName} ${s.family} ${(s.tags || []).join(' ')} ${s.desc} ${s.bestFor}`.toLowerCase();
       return hay.includes(q);
     });
-    $('styleMeta').textContent = `共 ${filtered.length} 套风格（点击卡片展开中英完整模板，支持一键套用到拼装台）`;
+    $('styleMeta').textContent = `共 ${filtered.length} 套风格（全配示例图 · 点击卡片展开大图与中英完整模板，支持一键套用到拼装台）`;
     $('styleList').innerHTML = filtered.map((s) => {
       const expanded = state.expandedStyleId === s.id;
       const isActive = state.activeStyleId === s.id;
+      const previewUrl = getStylePreviewUrl(s);
       const bar = (s.paletteHexes || []).map((h) => `<span style="background:${escapeHtml(h)}"></span>`).join('');
       const tags = (s.tags || []).map((t) => `<span class="cps-tag-mini">${escapeHtml(t)}</span>`).join('');
       const detailHtml = expanded ? `
         <div class="cps-style-detail">
+          ${previewUrl ? `<div class="cps-style-preview-wrap"><img class="cps-style-preview-lg" src="${escapeHtml(previewUrl)}" alt="${escapeHtml(s.name)} 示例" loading="lazy" /></div>` : ''}
           <div class="cps-det-block"><h4>核心特征</h4>${(s.features || []).map((f) => `• ${escapeHtml(f)}`).join('<br/>')}</div>
           <div class="cps-det-block" style="margin-top:6px;"><h4>适合角色</h4>${escapeHtml(s.bestFor || '')}</div>
           <div class="cps-det-block warn" style="margin-top:6px;"><h4>避坑提示</h4>${escapeHtml(s.pitfall || '')}</div>
@@ -595,18 +604,23 @@
         </div>` : '';
       return `
         <article class="cps-style-card ${isActive ? 'active-style' : ''}" data-sid="${escapeHtml(s.id)}">
-          <div class="cps-style-head">
-            <div>
-              <div class="cps-style-title">${escapeHtml(s.name)} ${isActive ? '<span class="cps-tag-mini curated">已套用</span>' : ''}</div>
-              <div class="cps-style-en">${escapeHtml(s.enName)} · ${escapeHtml(s.family)} · ${escapeHtml(s.sourceHint || '')}</div>
-            </div>
-            <div class="cps-btn-row" style="flex:0 0 auto;">
-              <button class="cps-btn cps-btn-xs" data-style-quick-copy="${escapeHtml(s.id)}">一键复制</button>
-              <button class="cps-btn cps-btn-xs ${isActive ? 'cps-btn-primary' : ''}" data-style-apply="${escapeHtml(s.id)}">${isActive ? '已套用' : '套用'}</button>
+          <div class="cps-style-top">
+            ${previewUrl ? `<img class="cps-style-thumb" src="${escapeHtml(previewUrl)}" alt="${escapeHtml(s.name)}" loading="lazy" />` : ''}
+            <div class="cps-style-main">
+              <div class="cps-style-head">
+                <div style="min-width:0;">
+                  <div class="cps-style-title">${escapeHtml(s.name)} ${isActive ? '<span class="cps-tag-mini curated">已套用</span>' : ''}</div>
+                  <div class="cps-style-en">${escapeHtml(s.enName)} · ${escapeHtml(s.family)} · ${escapeHtml(s.sourceHint || '')}</div>
+                </div>
+                <div class="cps-btn-row" style="flex:0 0 auto;">
+                  <button class="cps-btn cps-btn-xs" data-style-quick-copy="${escapeHtml(s.id)}">一键复制</button>
+                  <button class="cps-btn cps-btn-xs ${isActive ? 'cps-btn-primary' : ''}" data-style-apply="${escapeHtml(s.id)}">${isActive ? '已套用' : '套用'}</button>
+                </div>
+              </div>
+              <div class="cps-style-bar">${bar}</div>
+              <div class="cps-term-desc" style="-webkit-line-clamp:2;">${escapeHtml(s.desc)}</div>
             </div>
           </div>
-          <div class="cps-style-bar">${bar}</div>
-          <div class="cps-term-desc" style="-webkit-line-clamp:3;">${escapeHtml(s.desc)}</div>
           <div class="cps-style-tags">${tags}</div>
           ${detailHtml}
         </article>`;

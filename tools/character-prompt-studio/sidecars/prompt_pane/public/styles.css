@@ -276,7 +276,22 @@ body.theme-light .cps-tag-mini.curated { color: #5b38cc; }
   background: var(--bg-3); color: var(--fg-2); vertical-align: middle;
 }
 .cps-char-palette-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.cps-style-top { display: flex; gap: 10px; align-items: flex-start; }
+.cps-style-thumb {
+  width: 64px; height: 64px; flex: 0 0 64px;
+  border-radius: 8px; object-fit: cover;
+  border: 1px solid var(--border); background: var(--bg-1);
+}
+.cps-style-main { flex: 1; min-width: 0; }
 .cps-style-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.cps-style-preview-wrap {
+  margin-bottom: 8px; background: var(--bg-1);
+  border: 1px solid var(--border); border-radius: 9px;
+  overflow: hidden; display: flex; justify-content: center;
+}
+.cps-style-preview-lg {
+  display: block; width: 100%; max-height: 300px; object-fit: contain;
+}
 .cps-style-title { font-weight: 700; font-size: 13.5px; }
 .cps-style-en { font-size: 11px; color: var(--fg-3); }
 .cps-style-bar { display: flex; height: 6px; border-radius: 99px; overflow: hidden; margin: 6px 0; }

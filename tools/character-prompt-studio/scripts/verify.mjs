@@ -15,6 +15,7 @@ const PUBLIC = join(ROOT, 'sidecars', 'prompt_pane', 'public');
 const DATA = join(PUBLIC, 'data');
 const OUTFITS = join(ROOT, 'assets', 'outfits');
 const REFS = join(ROOT, 'assets', 'refs');
+const STYLES_ASSETS = join(ROOT, 'assets', 'styles');
 
 function loadDataInSandbox() {
   const sandbox = { window: {} };
@@ -146,11 +147,21 @@ async function runStaticChecks() {
 
   assert.ok(styles.length >= 50, `Expected >= 50 style presets, got ${styles.length}`);
   const styleIdSet = new Set();
+  const styleFiles = [];
+  let totalStyleBytes = 0;
   for (const st of styles) {
     assert.ok(st.id && !styleIdSet.has(st.id), `Duplicate style id: ${st.id}`);
     styleIdSet.add(st.id);
     assert.ok(st.geminiTemplate && st.englishPrompt, `Incomplete style preset: ${st.id}`);
+    const sp = join(STYLES_ASSETS, `${st.id}.webp`);
+    assert.ok(existsSync(sp), `Missing style preview image: ${sp}`);
+    const sz = statSync(sp).size;
+    assert.ok(sz > 2000 && sz < 150000, `Unexpected style preview size for ${st.id}.webp: ${sz}`);
+    totalStyleBytes += sz;
+    styleFiles.push(`${st.id}.webp`);
   }
+  assert.ok(totalStyleBytes < 4.5 * 1024 * 1024, `Total assets/styles size too large: ${(totalStyleBytes / (1024 * 1024)).toFixed(2)} MB`);
+  const totalStyleMb = (totalStyleBytes / (1024 * 1024)).toFixed(2);
 
   assert.ok(chars.length >= 120, `Expected >= 120 character templates, got ${chars.length}`);
   const charIdSet = new Set();
@@ -230,11 +241,11 @@ async function runStaticChecks() {
   const maxLeaf = Math.max(...leaves.map((l) => l.count));
 
   const totalImgMb = ((totalOutfitBytes + totalRefBytes) / (1024 * 1024)).toFixed(2);
-  console.log(`  PASS: curated=${curated.length} (100% visual: ${outfitFiles.size}+${refFiles.size} WebPs=${totalImgMb} MB, ${proceduralCount} SVG/swatches; 100% in ${leaves.length} taxonomy leaves, min=${minLeaf}, max=${maxLeaf}), styles=${styles.length}, chars=${chars.length}, fullDict=${fullDict.length} (${dictSizeMb.toFixed(2)} MB)`);
-  return { outfitFiles: Array.from(outfitFiles), refFiles: Array.from(refFiles) };
+  console.log(`  PASS: curated=${curated.length} (100% visual: ${outfitFiles.size}+${refFiles.size} WebPs=${totalImgMb} MB, ${proceduralCount} SVG/swatches; 100% in ${leaves.length} taxonomy leaves, min=${minLeaf}, max=${maxLeaf}), styles=${styles.length} (${styleFiles.length} WebPs=${totalStyleMb} MB), chars=${chars.length}, fullDict=${fullDict.length} (${dictSizeMb.toFixed(2)} MB)`);
+  return { outfitFiles: Array.from(outfitFiles), refFiles: Array.from(refFiles), styleFiles };
 }
 
-async function runDynamicChecks(outfitFiles, refFiles) {
+async function runDynamicChecks(outfitFiles, refFiles, styleFiles) {
   console.log('[verify] 2/2 Running Sidecar HTTP & API end-to-end checks...');
   const tempData = mkdtempSync(join(tmpdir(), 'cps-verify-'));
   const testToken = 'verify_secret_token_12345';
@@ -301,6 +312,17 @@ async function runDynamicChecks(outfitFiles, refFiles) {
       );
     }
 
+    // Verify HTTP 200 for all 52 style preview WebPs
+    for (let i = 0; i < styleFiles.length; i += 26) {
+      const chunk = styleFiles.slice(i, i + 26);
+      await Promise.all(
+        chunk.map(async (f) => {
+          const r = await fetch(`${origin}/assets/styles/${f}`);
+          assert.equal(r.status, 200, `Expected 200 for /assets/styles/${f}, got ${r.status}`);
+        }),
+      );
+    }
+
     const trav = await fetch(`${origin}/../../plugin.json`);
     assert.ok(trav.status === 403 || trav.status === 404, `Path traversal should be blocked, got ${trav.status}`);
 
@@ -338,13 +360,13 @@ async function runDynamicChecks(outfitFiles, refFiles) {
     assert.equal(pollRes.status, 'done');
     assert.equal(pollRes.result.styleName, '测试暗黑赛璐璐');
 
-    console.log(`  PASS: HTTP, ${outfitFiles.length} outfit + ${refFiles.length} ref WebP assets, traversal block, prefs persistence, PNG metadata & reverse loop all verified on ${origin}`);
+    console.log(`  PASS: HTTP, ${outfitFiles.length} outfit + ${refFiles.length} ref + ${styleFiles.length} style WebP assets, traversal block, prefs persistence, PNG metadata & reverse loop all verified on ${origin}`);
   } finally {
     child.kill();
     rmSync(tempData, { recursive: true, force: true });
   }
 }
 
-const { outfitFiles, refFiles } = await runStaticChecks();
-await runDynamicChecks(outfitFiles, refFiles);
+const { outfitFiles, refFiles, styleFiles } = await runStaticChecks();
+await runDynamicChecks(outfitFiles, refFiles, styleFiles);
 console.log('[verify] ALL CHECKS PASSED!');

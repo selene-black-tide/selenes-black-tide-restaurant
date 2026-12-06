@@ -1,8 +1,8 @@
 {
   "name": "character-prompt-studio",
   "displayName": "人物提示词图鉴",
-  "description": "专注人物生成的中文提示词百科、陌生服饰图鉴、52套精选人物画风、120套二次元角色模板、拉图反推风格与多格式积木拼装，支持 Antigravity 右侧边栏打开。",
-  "version": "1.3.0",
+  "description": "专注人物生成的中文提示词百科、陌生服饰图鉴、52套全配图精选画风、120套二次元角色模板、拉图反推风格与多格式积木拼装，支持 Antigravity 右侧边栏打开。",
+  "version": "1.4.0",
   "logo": "assets/logo.svg",
   "author": "Mizuki-77",
   "suggestedPrompts": [
