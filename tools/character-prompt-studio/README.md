@@ -21,7 +21,7 @@ node scripts/install.mjs
 拉取游戏仓库后，在游戏仓库根目录运行：
 
 ```powershell
-node Mizuki-77/character-prompt-studio/scripts/install.mjs
+node tools/character-prompt-studio/scripts/install.mjs
 ```
 
 安装完成后：
