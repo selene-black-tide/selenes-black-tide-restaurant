@@ -1,0 +1,21 @@
+{
+  "command": "node",
+  "args": ["server.mjs"],
+  "restart_policy": "on-failure",
+  "display_name": "人物提示词图鉴",
+  "description": "人物生成中文提示词百科、陌生服饰配图图鉴、48套人物风格库、拉图反推与积木拼装右侧边栏面板。",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "人物提示词图鉴",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "人物提示词图鉴"
+      }
+    ]
+  }
+}
