@@ -46,6 +46,7 @@
 | [NAI入门.md](docs/20-art/NAI入门.md) | 定稿 | NovelAI 出二次元立绘：tag 语法、一致性、QC 清单 |
 | [像素等距工作流.md](docs/20-art/像素等距工作流.md) | 定稿 | 等距像素资产：投影、光照、色板、四步工作流 |
 | [PixelLab入门.md](docs/20-art/PixelLab入门.md) | 草稿 | PixelLab 只做图标和等距砖：四个工具面、七天路线、B 站教程 |
+| [白模3转2尺寸与机位规范.md](docs/20-art/白模3转2尺寸与机位规范.md) | 草稿 | 1F 室内与后庭点门切景方案、Blender 正交 45° 机位参数、格数与高度试渲初稿 |
 
 ## 30-tech · 技术
 
