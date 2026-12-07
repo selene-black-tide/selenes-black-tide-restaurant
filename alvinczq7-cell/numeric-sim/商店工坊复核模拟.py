@@ -10,7 +10,7 @@
   · 炼金工坊拆两档（6 万 + 2 精英材料 / 14 万 + 3 Boss 道具，建设度 +8 / +12）
   · 材料账：精英稀有材料 / Boss 特殊道具 的产出与消耗
 
-组长消息里没写的数（肉价、调料价、限购量、行情单价、工坊行动力……）全部是参数，用 ASSUME_* 或扫描标出，
+12-06 起组长方案文件已推上来：MIZUKI_SHOP、行情单、工坊行动力、材料表按她原数（表 I）；其余没写的仍用 ASSUME_* 标出，
 等 Mizuki-77/方案-商店与炼金工坊.md 推上来后换成她的原数重跑。
 
 用法：
@@ -64,10 +64,16 @@ WS2 = ("工坊2", "炼金", 140000)           # +3 Boss 特殊道具，建设度
 WS_MATS = {"工坊1": (2, 0), "工坊2": (0, 3)}
 WS_PTS = {"工坊1": 8, "工坊2": 12}
 
+# ------------------------------------------------------------------ 组长方案（Mizuki-77/方案-商店与炼金工坊.md，12-05）商店分级货架
+MIZUKI_SHOP = dict(meat=(130, 115, 105), meat_lim=(40, 60, 80), veg=(60, 50, 45), veg_lim=(40, 60, 80),
+                   spice=(180, 150, 130), spice_lim=(15, 30, 45))
+MIZUKI_DISH_A = 100                      # 她按成品菜 A 100￥ 定的肉价；本模型菜 A 是 150￥
+
 # ------------------------------------------------------------------ 消息里没有的数（假设）
-ASSUME_WS_AP = 1                         # 工坊每档行动力（原来整座 2 点，拆两档各 1）
+WS_AP = 2                                # 工坊每档行动力（组长方案：各 2 点）
+SHEET_WEEKLY, SHEET_PRICE = None, 0      # 行情单：None = 每天免费用（算毛收益）；组长原数 = 周限 2、2,000￥/张
 ASSUME_VEG_PRICE = 60                    # 商店蔬菜单价（消息没给；只影响 B 节花费）
-ASSUME_KITCHEN_MATS = {"厨房3级": (2, 0), "厨房4级": (0, 4)}   # 系统-升级.md 的 ×2 / ×4，按「中阶=精英、顶级=Boss」分层
+ASSUME_KITCHEN_MATS = {"厨房3级": (2, 0), "厨房4级": (0, 4), "自动防御": (0, 3)}   # 组长方案第三节「材料分层闭环」
 
 
 def pools(runs, st_list):
@@ -98,14 +104,19 @@ def build_Q(split_ws):
         return list(Q0)
     q = [x for x in Q0 if x[0] != "炼金工坊"]
     i = [x[0] for x in q].index("商店2") + 1          # 「前移到中期」：工坊 1 级放在中档商店 2 级之后
-    q.insert(i, (*WS1, ASSUME_WS_AP))
+    q.insert(i, (*WS1, WS_AP))
     j = [x[0] for x in q].index("灶台2") + 1          # 工坊 2 级放在灶台 2 档之后（中期末）
-    q.insert(j, (*WS2, ASSUME_WS_AP))
+    q.insert(j, (*WS2, WS_AP))
     return q
 
 
 def pts(name):
     return WS_PTS.get(name) or M.pts(name)
+
+
+def lv(v, level):
+    """商店参数可以是单个数，也可以是按 1/2/3 级排的元组"""
+    return v[max(1, level) - 1] if isinstance(v, (tuple, list)) else v
 
 
 def run(rng, P, guarantee=False, shop=None, w1_mid=False, sheet=None, split_ws=False, gate=False, buy_rare=False,
@@ -126,7 +137,7 @@ def run(rng, P, guarantee=False, shop=None, w1_mid=False, sheet=None, split_ws=F
     got_rare = got_special = 0.0
     log = dict(meat_bought=0.0, spice_bought=0.0, shop_spend=0.0, rare_bought=0, w1_short=0, w1_rep=0.0,
                short_days=0, ws_week=[None, None], scandal_weeks=0, deaths=0, death_meat=0.0, orders=0, orders_missed=0,
-               miss_spice=0, sheet_days=0, veg_bought=0.0, w1_lack=0, w1_shop_day=None, w1_cash=[])
+               miss_spice=0, late_rev=0.0, sheet_days=0, veg_bought=0.0, w1_lack=0, w1_shop_day=None, w1_cash=[])
     for w in range(52):
         slots = 300 + 50 * fam["菜园"]
         cap_store = 500 + 100 * fam["地窖"]
@@ -147,22 +158,29 @@ def run(rng, P, guarantee=False, shop=None, w1_mid=False, sheet=None, split_ws=F
         rev, mult = 0.0, (0.7 if scandal > 0 else 1.0)
         if scandal > 0:
             log["scandal_weeks"] += 1
-        meat_left = shop["meat_lim"] if shop else 0
-        sp_left = shop["spice_lim"] if shop else 0
-        veg_left = shop.get("veg_lim", 0) if shop else 0
+        L = fam["商店"]
+        meat_left = lv(shop["meat_lim"], L) if shop else 0
+        sp_left = lv(shop["spice_lim"], L) if shop else 0
+        veg_left = lv(shop.get("veg_lim", 0), L) if shop else 0
+        sheet_left = SHEET_WEEKLY
         for d in range(7):
             # W1 周中买商店 1 级（假设：营业日结束后就能买，花 1 点行动力，钱够 1 万）
             if shop and w1_mid and w == 0 and fam["商店"] == 0 and cash + rev >= SHOP_LV_PRICE[0]:
                 cash -= SHOP_LV_PRICE[0]; owned.add("商店1"); fam["商店"] = 1; build += M.pts("商店1")
                 log["shop_spend"] += SHOP_LV_PRICE[0]; log["w1_shop_day"] = d + 1
+                meat_left, sp_left = lv(shop["meat_lim"], 1), lv(shop["spice_lim"], 1)
+                veg_left = lv(shop.get("veg_lim", 0), 1)
             guests = seats * rep / 100 * mult
             ratio = rng.uniform(2, 3)
             dem = int(guests * ratio)
             if w == 0:
                 log["w1_cash"].append(cash + rev)
-            if sheet and fam["商店"] >= 2:
+            use_sheet = sheet and fam["商店"] >= 2 and (SHEET_WEEKLY is None or sheet_left > 0)
+            if use_sheet:
                 wd = sheet
                 log["sheet_days"] += 1
+                if SHEET_WEEKLY is not None:
+                    sheet_left -= 1; cash -= SHEET_PRICE; log["shop_spend"] += SHEET_PRICE
                 lo = max(2.0, min(3.0 - wd, ratio - rng.uniform(0, wd)))
                 exp = int(guests * (lo + wd / 2))
             else:
@@ -173,8 +191,8 @@ def run(rng, P, guarantee=False, shop=None, w1_mid=False, sheet=None, split_ws=F
                 log["orders"] += 1
                 if shop and fam["商店"] >= 1 and st_sp < 5 and sp_left > 0:
                     b = min(sp_left, 5 - st_sp)
-                    st_sp += b; sp_left -= b; cash -= b * shop["spice"]
-                    log["spice_bought"] += b; log["shop_spend"] += b * shop["spice"]
+                    st_sp += b; sp_left -= b; cash -= b * lv(shop["spice"], fam["商店"])
+                    log["spice_bought"] += b; log["shop_spend"] += b * lv(shop["spice"], fam["商店"])
                 if st_meat >= 5 and st_veg >= 5 and st_sp >= 5 and kit_min >= 250:
                     st_meat -= 5; st_veg -= 5; st_sp -= 5; kit_min -= 250; done += 1
                 else:
@@ -184,13 +202,13 @@ def run(rng, P, guarantee=False, shop=None, w1_mid=False, sheet=None, split_ws=F
             plan0 = int(min(exp, kit_min // 30))
             if shop and fam["商店"] >= 1 and st_veg < plan0 and veg_left > 0:
                 b = min(veg_left, plan0 - st_veg)
-                st_veg += b; veg_left -= b; cash -= b * shop["veg"]
-                log["veg_bought"] += b; log["shop_spend"] += b * shop["veg"]
+                st_veg += b; veg_left -= b; cash -= b * lv(shop["veg"], fam["商店"])
+                log["veg_bought"] += b; log["shop_spend"] += b * lv(shop["veg"], fam["商店"])
             plan = int(min(plan0, st_veg))
             if shop and fam["商店"] >= 1 and st_meat < plan and meat_left > 0:
                 b = min(meat_left, plan - st_meat)
-                st_meat += b; meat_left -= b; cash -= b * shop["meat"]
-                log["meat_bought"] += b; log["shop_spend"] += b * shop["meat"]
+                st_meat += b; meat_left -= b; cash -= b * lv(shop["meat"], fam["商店"])
+                log["meat_bought"] += b; log["shop_spend"] += b * lv(shop["meat"], fam["商店"])
             make = int(min(plan, st_meat))
             if make < min(exp, kit_min // 30):
                 log["short_days"] += 1
@@ -210,6 +228,8 @@ def run(rng, P, guarantee=False, shop=None, w1_mid=False, sheet=None, split_ws=F
         scandal = max(0, scandal - 1)
         cash += rev - wage
         m_rev += rev
+        if w >= 29:
+            log["late_rev"] += rev / (23 * 7)
         ap = 13
         load = 1.5 * 250 / 30 if w + 2 >= 4 else 0.0
         if slv < len(stam_prices) and cash - stam_prices[slv] >= wage and ap >= 1:
@@ -299,7 +319,7 @@ def summ(R):
         miss=mean(l["orders_missed"] / max(1, l["orders"]) for l in Ls),
         miss_sp=mean(l["miss_spice"] / max(1, l["orders"]) for l in Ls),
         sheet_days=mean(l["sheet_days"] for l in Ls), w1lack=mean(l["w1_lack"] for l in Ls),
-        vb=mean(l["veg_bought"] for l in Ls),
+        vb=mean(l["veg_bought"] for l in Ls), late=mean(l["late_rev"] for l in Ls),
         w1day=_med([l["w1_shop_day"] for l in Ls]),
         w1cash=[mean(l["w1_cash"][d] for l in Ls) for d in range(7)],
         scandal=mean(l["scandal_weeks"] for l in Ls),
@@ -386,7 +406,7 @@ def main():
     rows = []
     SC = [("基准：工坊整座 20 万，不看材料", dict(guarantee=True)),
           ("拆两档（6 万 / 14 万），不看材料", dict(guarantee=True, split_ws=True)),
-          ("拆两档 + 材料门槛（工坊 2 精英 / 3 Boss；厨房 3/4 级 2 精英 / 4 Boss）", dict(guarantee=True, split_ws=True, gate=True)),
+          ("拆两档 + 材料门槛（工坊 2 精英 / 3 Boss；厨房 3/4 级 2 精英 / 4 Boss；自动防御 3 Boss）", dict(guarantee=True, split_ws=True, gate=True)),
           ("同上 + 商店 3 级买精英材料（15,000￥/周 1 件）", dict(guarantee=True, split_ws=True, gate=True, buy_rare=True))]
     for lab, kw in SC:
         s = summ(mc(P, **kw))
@@ -405,6 +425,28 @@ def main():
         s = summ(mc(P, **kw))
         rows.append((lab, f"{s['inc']:.0f}", f"{s['inc'] - s['spend']:.0f}", f"{s['ok']:.1f}", f"{s['rep7']:.0f}", f"{s['rep13']:.0f}", f"{s['w1s']:.2f}"))
     md(rows, ["情形", "52 周收入(万)", "收入 − 商店花费(万)", "三项全过/13", "第7月末风评", "第13月末风评", "W1 断粮天数"])
+
+    global SHEET_WEEKLY, SHEET_PRICE
+    print("## I. 组长原数（12-05 方案文件）：分级货架 + 行情单 2,000￥/张周限 2 + 工坊各 2 行动力 + 材料门槛\n")
+    scale = {k: (tuple(int(x * PRICE / MIZUKI_DISH_A) for x in v) if k in ("meat", "veg", "spice") else v) for k, v in MIZUKI_SHOP.items()}
+    rows = []
+    SC = [("基准 + W1 保底（对照）", dict(guarantee=True), None),
+          ("+ 组长商店原价（肉 130/115/105，低于本模型菜价 150）", dict(guarantee=True, w1_mid=True, shop=MIZUKI_SHOP), None),
+          ("+ 组长商店 ×1.5 价（保持「肉价 > 菜价」的比例）", dict(guarantee=True, w1_mid=True, shop=scale), None),
+          ("×1.5 价 + 行情单（2,000￥/张，周限 2，缩到 75%）", dict(guarantee=True, w1_mid=True, shop=scale, sheet=0.75), (2, 2000)),
+          ("×1.5 价 + 行情单 + 工坊拆档（不看材料）", dict(guarantee=True, w1_mid=True, shop=scale, sheet=0.75, split_ws=True), (2, 2000)),
+          ("×1.5 价 + 行情单 + 工坊拆档 + 材料门槛 + 买精英材料", dict(guarantee=True, w1_mid=True, shop=scale, sheet=0.75, split_ws=True, gate=True, buy_rare=True), (2, 2000))]
+    for lab, kw, sh in SC:
+        SHEET_WEEKLY, SHEET_PRICE = sh if sh else (None, 0)
+        s = summ(mc(P, **kw))
+        rows.append((lab, f"{s['inc']:.0f}", f"{s['inc'] - s['spend']:.0f}", f"{s['ok']:.1f}", f"{s['rep7']:.0f} / {s['rep13']:.0f}",
+                     f"{s['mb'] / 52:.0f} / {s['vb'] / 52:.0f} / {s['sb'] / 52:.1f}", f"{s['short']:.0f}", f"{s['w1s']:.2f}",
+                     f"{s['ws1']} / {s['ws2']}", f"{s['k3']:.0%} / {s['k4']:.0%}"))
+    SHEET_WEEKLY, SHEET_PRICE = None, 0
+    md(rows, ["情形", "52 周收入(万)", "收入 − 商店花费(万)", "三项全过/13", "第7/13月末风评", "每周买 肉/菜/调料", "年断粮天数", "W1 断粮天数",
+              "工坊 1/2 级第几周", "买到厨房 3/4 级"])
+    s = summ(mc(P, guarantee=True))
+    print(f"第 30~52 周平均每天营业收入：{s['late']:.0f}￥（配方 #4『当日售价 +25%』≈ 多赚 {s['late'] * 0.25:.0f}￥/次）\n")
 
     print("## G. 配方价值的粗估（只算经营侧能量化的）\n")
     s = summ(mc(P, guarantee=True))
