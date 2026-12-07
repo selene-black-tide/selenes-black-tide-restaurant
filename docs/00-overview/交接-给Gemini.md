@@ -1,7 +1,7 @@
 ---
 title: 交接-给Gemini
 status: 定稿
-updated: 2026-12-05
+updated: 2026-12-07
 owner: Mizuki
 tags: [交接, 总览]
 ---
@@ -126,7 +126,7 @@ python tools/export_plan.py
 | 主色板 | **Endesga 64 + 5 补色 = 69 色**，文件在 `assets/palette/endesga64-plus5.hex` | `decisions/0004` |
 | 语义色（锁死） | 血量 `ea323c` / 体力 `5ac54f` / 品质 普通 `c7cfdd` → 蓝 `657392` → 紫 `93388f` → 橙 `ffa214` | `decisions/0004` |
 | 中文像素字体 | **缝合像素字体（Fusion Pixel）12px，OFL 1.1** | `docs/30-tech/技术-平台与字体.md` |
-| 视角 | 经营 = **斜视 2D isometric**；肉鸽 = 平面 2D | 企划书 |
+| 视角与呈现 | 经营 = **纯正交 3/4 斜俯视 2D（`32×32` 方格，纯 2D TileMap + Y-Sort；美术离线 3D 白模 3 转 2）**；肉鸽 = 平面 2D | [ADR 0006](../../decisions/0006-经营视角纯正交斜俯视与3转2白模流程.md)（取代企划书原菱形等距，待并入） |
 | 美术流程 | NAI 出原画 → 对着改像素；简单图标用 PixelLab | 11-26 |
 
 **字体许可三件事（必须做，否则违约）**：
