@@ -26,6 +26,7 @@ import json
 import os
 import random
 import sys
+import unicodedata
 
 # 老式 Windows 控制台可能是 GBK 代码页，▶ █ 这类符号编不出来会直接抛
 # UnicodeEncodeError 把游戏打断。这里降级成 ? 而不是崩掉。
@@ -167,7 +168,7 @@ CARDS = {
                  "ops": [("dice_gamble", 10, 6)]},
     "厄运": {"kind": "攻击", "owner": 3, "text": "打 12，丢 1 张手牌",
              "ops": [("dmg", 12), ("discard_choose", 1)]},
-    "旋转骰子": {"kind": "攻击", "owner": 3, "text": "掷骰：伤害 = 点数×3",
+    "旋转骰子": {"kind": "攻击", "owner": 3, "text": "掷骰：造成 3 段 点数 的伤害",
                  "ops": [("dice_spin", 3)]},
     "水银打击": {"kind": "攻击", "owner": 3, "text": "打 12 抽 1",
                  "ops": [("dmg", 12), ("draw", 1)]},
@@ -385,10 +386,18 @@ for _name, _c in COSTS.items():
 
 
 def card_cost(player, name):
-    """这张牌现在要花多少体力（「省力」按 25% 向下取整，1 费变免费）"""
+    """这张牌现在要花多少体力。
+
+    「省力」= 每第 4 张牌免费（2026-12-08 改；旧算法是费用 ×0.75 向下取整，
+    那会让所有 1 费牌直接变免费，手感像「全免费」）。
+    叠层缩短间隔：1 层每 4 张、2 层每 2 张、3 层起每张都免费（上限 1）。
+    """
     cost = CARDS[name].get("cost", CARD_COST)
     if player is not None and player.has_power("省力"):
-        cost = int(cost * 0.75)
+        stacks = player.power_stacks("省力")
+        every = max(1, 4 // stacks)
+        if (player.battle_cards + 1) % every == 0:
+            cost = 0
     return max(0, cost)
 
 
@@ -450,10 +459,13 @@ def pick_reward_cards(pool, n, floor_idx, boss=False):
 
 # ---------------------------------------------------------------- 敌怪
 
-def E(name, hp, intents, kind=None):
-    return {"name": name, "hp": hp, "max_hp": hp, "block": 0, "strength": 0,
-            "rage": 0, "bleed": 0, "burn": 0, "weak": 0, "frozen": False,
-            "stunned": False, "i": 0, "intents": intents, "kind": kind}
+def E(name, hp, intents, kind=None, **extra):
+    e = {"name": name, "hp": hp, "max_hp": hp, "block": 0, "strength": 0,
+         "rage": 0, "bleed": 0, "burn": 0, "weak": 0, "frozen": False,
+         "stunned": False, "i": 0, "intents": intents, "kind": kind,
+         "cap_used": 0}
+    e.update(extra)
+    return e
 
 
 # 意图格式：("atk", 伤害, 次数) / ("str", n) / ("blk", n) / ("debuff", 名称)
@@ -506,6 +518,146 @@ FLOORS = [
 
 STRONG_POOL = ["敌怪5", "敌怪6", "敌怪7"]
 ELITE_POOL = ["精英1", "精英2"]
+
+
+# ================================================================ 地图 2：潮汐墓园
+# 数值来自橙子 2026-12-04 的表（对标《杀戮尖塔》第三层难度）。
+# 表里没写 HP 的（强怪2）和「以此类推」的循环排法，见 README 的原型自补表。
+
+CARDS.update({
+    "吸收": {"kind": "状态", "owner": 0, "rarity": "白", "cost": 0, "ops": [],
+             "no_reward": True, "unplayable": True,
+             "text": "无法打出。抽到时：你 -1 力量，弱怪4 +1 力量（可叠加、跨回合保留）"},
+    "自责": {"kind": "状态", "owner": 0, "rarity": "白", "cost": 0, "ops": [],
+             "no_reward": True, "unplayable": True,
+             "text": "无法打出。回合结束时若在手中：你受到 2 点伤害（可被格挡）"},
+    "劫掠": {"kind": "状态", "owner": 0, "rarity": "白", "cost": 0, "ops": [],
+             "no_reward": True, "unplayable": True,
+             "text": "无法打出。回合结束时若在手中：你受到 6 点伤害（可被格挡）"},
+    "废品": {"kind": "状态", "owner": 0, "rarity": "白", "cost": 0, "ops": [],
+             "no_reward": True, "unplayable": True,
+             "text": "无法打出。纯占手牌位，回合结束进弃牌堆"},
+})
+
+# 地图 2 的敌怪：每个工厂返回「一组」敌人（大多只有一只）
+def m2_w1():
+    return [E("弱怪1", 72, [("atk", 9, 2), ("multi", [("atk", 27, 1), ("str", 3)]),
+                            ("atk", 12, 2), ("atk", 30, 1)])]
+
+
+def m2_w2():
+    a = E("弱怪2·母体", 97, [("atk", 13, 1)])
+    a["aura_block"] = 10            # 只要它活着，回合开始给两个子体 +10 格挡
+    b = E("弱怪2·子体甲", 45, [("atk", 18, 1), ("str", 5), ("atk", 23, 1)])
+    c = E("弱怪2·子体乙", 45, [("atk", 18, 1), ("str", 5), ("atk", 23, 1)])
+    return [a, b, c]
+
+
+def m2_w3():
+    return [E("弱怪3", 123, [("multi", [("debuff", "脆弱", 2), ("debuff", "虚弱", 2)]),
+                             ("atk", 23, 1), ("rage", 6), ("atk", 8, 4)])]
+
+
+def m2_w4():
+    e = E("弱怪4", 126, [("add_draw", "吸收", 5), ("atk", 28, 1), ("atk", 4, 7)])
+    e["absorb_target"] = True       # 「吸收」抽到时给它 +1 力量
+    return [e]
+
+
+def m2_w5():
+    return [E("弱怪5", 89, [("deck_add", "自责", 1),
+                            ("multi", [("blk", 20), ("atk", 18, 1)]), ("atk", 5, 5)])]
+
+
+def m2_s1():
+    return [E("强怪1", 178, [("multi", [("blk", 20), ("atk", 22, 1)]),
+                             ("multi", [("blk", 20), ("str", 8)]),
+                             ("multi", [("blk", 20), ("atk", 30, 1)])])]
+
+
+def m2_s2():
+    e = E("强怪2", 165, [("atk", 3, 4), ("atk", 3, 5), ("atk", 22, 1)])
+    e["bleed_on_hit"] = 3           # 每次未格挡伤害：你 +3 层流血（跨回合）
+    return [e]
+
+
+def m2_s3():
+    return [E("强怪3", 180, [("str", 20)] * 5 + [("atk", 100, 1), ("self_death",)])]
+
+
+def m2_s4():
+    e = E("强怪4", 200, [("atk", 3, 5)])
+    e["on_hit_str"] = 1             # 你每击中它一下，它 +1 力量
+    return [e]
+
+
+def m2_s5():
+    return [E("强怪5·外壳", 82, [("atk", 24, 1), ("blk_ally", 20)]),
+            E("强怪5·眼", 78, [("debuff", "脆弱", 2), ("debuff", "虚弱", 2), ("atk", 12, 1)]),
+            E("强怪5·手", 96, [("add_card", "劫掠", 3), ("atk", 18, 1), ("atk", 18, 1)])]
+
+
+def m2_e1():
+    return [E("精英1", 280, [("multi", [("blk", 40), ("debuff", "脆弱", 2)]),
+                             ("atk", 43, 1), ("multi", [("atk", 26, 1), ("str", 5)])])]
+
+
+def m2_e2():
+    e = E("精英2", 250, [("multi", [("atk", 23, 1), ("str", 5)]), ("atk", 2, 5),
+                         ("multi", [("blk", 20), ("starve", 2, 2)])])
+    e["cap"] = 50                   # 你每回合最多对它造成 50 伤害
+    return [e]
+
+
+def m2_e3():
+    e = E("精英3", 230, [("add_card", "废品", 5), ("multi", [("atk", 34, 1), ("str", 5)])])
+    e["reflect"] = 3                # 你每造成一次未格挡伤害，反伤 3（可被格挡）
+    return [e]
+
+
+def m2_boss():
+    e = E("Boss·深潮之母", 460, [("atk", 4, 5), ("atk", 30, 1)])
+    e["phase"] = 1
+    e["phases"] = [(230, 2), (100, 3)]
+    e["phase_intents"] = {
+        1: [("atk", 4, 5), ("atk", 30, 1)],
+        2: [("debuff", "脆弱", 3), ("atk", 4, 5), ("blk", 35)],
+        3: [("atk", 4, 5), ("atk", 40, 1)],
+    }
+    e["phase_card"] = {1: "能力", 2: "攻击", 3: "技能"}   # 每打出这类牌，它 +1 力量
+    return [e]
+
+
+M2_SPAWNS = {
+    "弱怪1": m2_w1, "弱怪2": m2_w2, "弱怪3": m2_w3, "弱怪4": m2_w4, "弱怪5": m2_w5,
+    "强怪1": m2_s1, "强怪2": m2_s2, "强怪3": m2_s3, "强怪4": m2_s4, "强怪5": m2_s5,
+    "墓园精英1": m2_e1, "墓园精英2": m2_e2, "墓园精英3": m2_e3, "墓园Boss": m2_boss,
+}
+
+MAPS = {
+    1: {"name": "橡林",
+        "weak": ["敌怪1", "敌怪2", "敌怪3", "三小只"],
+        "strong": ["敌怪5", "敌怪6", "敌怪7"],
+        "elite": ["精英1", "精英2"],
+        "boss": "大树精",
+        "hp_step": 0.35, "str_step": 2},
+    2: {"name": "潮汐墓园",
+        "weak": ["弱怪1", "弱怪2", "弱怪3", "弱怪4", "弱怪5"],
+        "strong": ["强怪1", "强怪2", "强怪3", "强怪4", "强怪5"],
+        "elite": ["墓园精英1", "墓园精英2", "墓园精英3"],
+        "boss": "墓园Boss",
+        "hp_step": 0.20, "str_step": 2},
+}
+
+
+def spawn_group(key):
+    """把池子里的名字变成一组敌人。地图 1 的写法沿用 make_enemies。"""
+    if key in M2_SPAWNS:
+        return M2_SPAWNS[key]()
+    if key in ("三小只", "强怪", "精英", "精英2"):
+        return make_enemies(key)
+    return [ENEMIES[key]()]
+
 
 
 def make_enemies(wave):
@@ -584,13 +736,26 @@ def intent_text(it):
     if k == "blk":
         return f"防 {it[1]}"
     if k == "debuff":
-        return f"施加{it[1]}"
+        n = it[2] if len(it) > 2 else 1
+        return f"施加{n}层{it[1]}" if n > 1 else f"施加{it[1]}"
     if k == "drain":
         return f"吸血 {it[1]}"
     if k == "rage":
         return f"怒气 +{it[1]}"
     if k == "entangle":
         return f"缠绕 +{it[1]}"
+    if k == "blk_ally":
+        return f"全场防 {it[1]}"
+    if k == "add_card":
+        return f"塞 {it[2]} 张{it[1]}"
+    if k == "add_draw":
+        return f"混入 {it[2]} 张{it[1]}"
+    if k == "deck_add":
+        return f"卡组塞{it[1]}"
+    if k == "starve":
+        return f"抽走力量{it[1]}/敏捷{it[2]}"
+    if k == "self_death":
+        return "力竭倒下"
     if k == "multi":
         return " + ".join(intent_text(x) for x in it[1])
     return "?"
@@ -692,7 +857,7 @@ RELIC_MARK = {"白": "▢", "蓝": "◆", "红": "✦", "金": "★", "彩": "�
 RELIC_ORDER = list(RELIC_MARK)
 
 # 掉落概率整体系数（2026-12-03 定：乘 0.4–0.6，取 0.5）
-RELIC_DROP_SCALE = 0.5
+RELIC_DROP_SCALE = 0.4
 
 # 名字: {稀有度, 说明, drops={来源: 概率}}
 # 来源：弱怪 / 强怪 / 精英 / 精英2（史莱姆精英）/ boss
@@ -865,38 +1030,53 @@ POLICY_RELICS = ["沾血匕首", "皮靴", "泉水", "气生根", "号角", "凝
                  "望远镜", "羽毛笔", "花蕊", "铃铛", "锡纸", "捕兽夹", "神秘知识"]
 
 
-def choose_start_relics(player, policy=None):
-    """开局从收藏里挑最多 3 个带进这一局（同一种只带一件，多的只能熔炉用）。"""
+def choose_start_relics(player, policy=None, all_relics=False, slots=None):
+    """开局从收藏里挑最多 3 个带进这一局（同一种只带一件，多的只能熔炉用）。
+
+    all_relics=True：调试模式，列出全部遗物（不看收藏），并且默认不限件数，
+    想带几件带几件；slots 可以单独把上限改小/改大。
+    """
+    limit = RELIC_SLOTS if slots is None else slots
     owned = list(_COLLECTION["owned"])
-    if not owned:
-        return
-    owned.sort(key=lambda n: RELIC_ORDER.index(RELICS[n]["rarity"]))
+    if all_relics:
+        pool = sorted(RELICS, key=lambda n: RELIC_ORDER.index(RELICS[n]["rarity"]))
+        if slots is None:
+            limit = len(pool)
+        title = f"🧪 调试：全部遗物 {len(pool)} 件（不看收藏，最多带 {limit} 件）"
+    else:
+        if not owned:
+            return
+        pool = owned
+        title = (f"🎒 遗物收藏：{collection_count()} 件（{len(owned)} 种），"
+                 f"开局可以带 {limit} 个")
+    pool.sort(key=lambda n: RELIC_ORDER.index(RELICS[n]["rarity"]))
+
     if _CTX["policy"] is not None:
-        picks = [n for n in POLICY_RELICS if n in owned][:RELIC_SLOTS]
+        picks = [n for n in POLICY_RELICS if n in pool][:limit]
         for n in picks:
             gain_relic(player, n)
         if picks:
             print(f"\n  带出遗物：{'、'.join(picks)}")
         return
     print("\n" + hr("═"))
-    print(f"  🎒 遗物收藏：{collection_count()} 件（{len(owned)} 种），开局可以带 {RELIC_SLOTS} 个")
-    for i, n in enumerate(owned, 1):
+    print("  " + title)
+    for i, n in enumerate(pool, 1):
         print(f"    {i}. {relic_text(n)}")
     print("  （输序号带上，可以带多个；直接回车 = 不带）")
     picks = []
-    while len(picks) < RELIC_SLOTS:
+    while len(picks) < limit:
         raw = input("  >> ").strip()
         if not raw:
             break
-        if not raw.isdigit() or not (1 <= int(raw) <= len(owned)):
+        if not raw.isdigit() or not (1 <= int(raw) <= len(pool)):
             print("  ✗ 输序号，或回车结束")
             continue
-        n = owned[int(raw) - 1]
+        n = pool[int(raw) - 1]
         if n in picks:
             print("  这个已经带了")
             continue
         picks.append(n)
-        print(f"  ✔ 带上 {n}（{len(picks)}/{RELIC_SLOTS}）")
+        print(f"  ✔ 带上 {n}（{len(picks)}/{limit}）")
     for n in picks:
         gain_relic(player, n)
 
@@ -978,7 +1158,7 @@ def relic_drop_kind(node, names):
         return "boss"
     if node == NODE_ELITE:
         return "精英2" if any("史莱姆" in n for n in names) else "精英"
-    if any(n.startswith(("敌怪5", "敌怪6", "敌怪7")) for n in names):
+    if any(n.startswith(("敌怪5", "敌怪6", "敌怪7", "强怪")) for n in names):
         return "强怪"
     return "弱怪"
 
@@ -1055,6 +1235,11 @@ class Player:
         self.precision = 0             # 精准：每点给「消耗弹药的卡」+1 伤害
         self.ammo_gained = 0           # 本场战斗获得过的弹药总数（手炮用）
         self.dmg_double_turn = False   # 要害分析：本回合伤害 ×2
+        # 地图 2：玩家身上的流血（每段伤害 +层数，跨回合）与敏捷惩罚
+        self.bleed = 0
+        self.dex_penalty = 0
+        # 调平衡用的开局自带加成（见 apply_start_bonus）
+        self.bonus_dex = 0
         self.draw_pile, self.hand, self.discard, self.exhaust = [], [], [], []
 
     # —— 牌堆 ——
@@ -1080,6 +1265,7 @@ class Player:
         self.retain_card = None
         self.flower_used = False
         self.axe_target, self.axe_count = None, 0
+        self.bleed = 0
 
     # —— 能力（可叠加，下个回合开始失效）——
     def has_power(self, name):
@@ -1103,8 +1289,19 @@ class Player:
                 random.shuffle(self.draw_pile)
             if len(self.hand) >= MAX_HAND:
                 break
-            add_to_hand(self, self.draw_pile.pop())
+            card = self.draw_pile.pop()
+            add_to_hand(self, card)
             got += 1
+            if card == "吸收":          # 地图 2 弱怪4：抽到就掉力量
+                self.strength -= 1
+                for e in (_CTX.get("enemies") or []):
+                    if e.get("absorb_target") and e["hp"] > 0:
+                        e["strength"] += 1
+                        print(f"  ✦ 吸收发作：你 -1 力量，{e['name']} +1 力量"
+                              f"（它现在 {e['strength']}）")
+                        break
+                else:
+                    print("  ✦ 吸收发作：你 -1 力量")
         return got
 
     def start_turn(self, enemies=None):
@@ -1120,6 +1317,13 @@ class Player:
         self.flat_penalty = self._flat_next
         self._weak_next = self._slow_next = self._vuln_next = self._flat_next = 0
         self.block = 0
+        # 地图 2：新回合重置「每回合最多吃多少伤害」的计数；母体给子体上格挡
+        for e in (enemies or []):
+            e["cap_used"] = 0
+            if e.get("aura_block") and e["hp"] > 0:
+                for ally in enemies:
+                    if ally is not e and ally["hp"] > 0:
+                        ally["block"] += e["aura_block"]
         self.thorns = False   # 招架只保本回合，敌方行动期间有效
         self.balls_played = set()
         self.combo_done = set()
@@ -1194,6 +1398,13 @@ class Player:
 
     def end_turn(self):
         relic_turn_end(self)              # 遗物：凝固灵魂 / 盾牌 / 破布 / 花蕊
+        # 地图 2 的诅咒牌：回合结束时还在手上就挨打（自责 2 / 劫掠 6）
+        for c in list(self.hand):
+            curse = {"自责": 2, "劫掠": 6}.get(c)
+            if curse:
+                taken, blocked = self.take_damage(curse)
+                print(f"  ✦ {c} 发作：你受到 {taken} 点伤害"
+                      + (f"（格挡 {blocked}）" if blocked else ""))
         keep = []
         if self.char == 2 and self.hand:
             idx = choose_cards("回合结束：选一张手牌留下（其余弃掉）", self.hand, 1,
@@ -1216,14 +1427,16 @@ class Player:
     def gain_block(self, n):
         if self.slow > 0:
             n = int(n * 0.75)
-        n += self.dexterity + relic_dex(self)
+        n += self.dexterity + relic_dex(self) + self.bonus_dex - self.dex_penalty
         if n > 0:
             self.block += n
             if self.dexterity > 0:
                 self.dexterity = 0
 
-    def take_damage(self, dmg):
+    def take_damage(self, dmg, bleed=False):
         dmg = int(dmg)
+        if bleed and self.bleed > 0:
+            dmg += self.bleed       # 地图 2：玩家身上的流血，每段伤害都加层数
         blocked = min(self.block, dmg)
         self.block -= blocked
         taken = dmg - blocked
@@ -1250,10 +1463,31 @@ def attack_enemy(player, enemy, base, log):
     blocked = min(enemy["block"], dmg)
     enemy["block"] -= blocked
     dealt = dmg - blocked
+    if enemy.get("cap"):                   # 地图 2 精英2：每回合最多吃 50
+        room = max(0, enemy["cap"] - enemy["cap_used"])
+        if dealt > room:
+            log.append(f"  ✦ {enemy['name']} 的护体把伤害压到上限（{dealt} → {room}）")
+            dealt = room
+        enemy["cap_used"] += dealt
     enemy["hp"] -= dealt
     if dealt > 0 and has_relic(player, "鱼刺"):
         enemy["bleed"] += 1
         log.append(f"  ✦ 鱼刺：{enemy['name']} 流血 +1（共 {enemy['bleed']}）")
+    if dealt > 0 and enemy.get("on_hit_str"):     # 地图 2 强怪4：被击中就涨力量
+        enemy["strength"] += enemy["on_hit_str"]
+        log.append(f"  ✦ {enemy['name']} 被击中，力量 +{enemy['on_hit_str']}"
+                   f"（现 {enemy['strength']}）")
+    if dealt > 0 and enemy.get("reflect"):        # 地图 2 精英3：反伤
+        taken, blk = player.take_damage(enemy["reflect"])
+        log.append(f"  ✦ {enemy['name']} 反伤 {enemy['reflect']}，你受到 {taken} 点伤害"
+                   + (f"（格挡 {blk}）" if blk else ""))
+    if enemy.get("phases"):                       # 地图 2 Boss：三阶段
+        while enemy["phases"] and enemy["hp"] <= enemy["phases"][0][0]:
+            _, nxt = enemy["phases"].pop(0)
+            enemy["phase"] = nxt
+            enemy["intents"] = enemy["phase_intents"][nxt]
+            enemy["i"] = 0
+            log.append(f"  ✦✦ {enemy['name']} 进入第 {nxt} 阶段！")
 
     # 能力触发
     if dealt > 0:
@@ -1532,11 +1766,16 @@ def play_card(player, name, enemies, log):
                     player.gain_block(op[2])
                     log.append(f"  强运之踢落空，转为格挡：获得 {player.block - before} 点")
             elif k == "dice_spin":
+                # 橙子 2026-12-08：改成「3 段、每段造成 掷出点数 的伤害」，
+                # 每段都是一次独立攻击，所以力量每段都吃。
                 face = roll_die(player, enemies, log)
-                target = next((e for e in enemies if e["hp"] > 0), None)
-                if target:
-                    d = attack_enemy(player, target, face * op[1], log)
-                    log.append(f"  旋转骰子 {face}×{op[1]}：{target['name']} 受到 {d} 点伤害")
+                total = 0
+                for _seg in range(op[1]):
+                    target = next((e for e in enemies if e["hp"] > 0), None)
+                    if not target:
+                        break
+                    total += attack_enemy(player, target, face, log)
+                log.append(f"  旋转骰子 {op[1]} 段 ×{face}：共 {total} 点伤害")
             elif k == "dice_allin":
                 face = roll_die(player, enemies, log)
                 if face == op[1]:
@@ -1633,10 +1872,15 @@ def play_card(player, name, enemies, log):
                     use_ammo(player, n, enemies, log)
                     target = next((e for e in enemies if e["hp"] > 0), None)
                     if target:
-                        base = n * op[1]
-                        d = attack_enemy(player, target, base + prec, log)
-                        log.append(f"  全力射击 {n} 发 ×{op[1]} → "
-                                   f"{target['name']} 受到 {d} 点伤害")
+                        total = 0
+                        for _shot in range(n):
+                            if target["hp"] <= 0:
+                                target = next((e for e in enemies if e["hp"] > 0), None)
+                                if not target:
+                                    break
+                            total += attack_enemy(player, target, op[1] + prec, log)
+                        log.append(f"  全力射击 {n} 发 ×{op[1]}（每发都算力量）→ "
+                                   f"{target['name'] if target else '（已倒下）'} 共受到 {total} 点伤害")
             elif k == "noop":
                 pass
 
@@ -1655,6 +1899,15 @@ def play_card(player, name, enemies, log):
     if n and player.battle_cards % 6 == 0:
         player.dice_charges += n
         log.append(f"  ✦ 水银之蛇 ×{n}：获得 {n} 次指定骰子点数的机会")
+
+    # 地图 2 Boss：每个阶段盯着某一类牌，你打出那类牌它就涨力量
+    for e in (enemies or []):
+        if e.get("phase_card") and e["hp"] > 0:
+            want = e["phase_card"].get(e.get("phase", 1))
+            if want and CARDS[name]["kind"] == want:
+                e["strength"] += 1
+                log.append(f"  ✦ {e['name']} 盯着你的「{want}」牌，力量 +1"
+                           f"（现 {e['strength']}）")
 
     relic_on_card(player, name, enemies, log)
 
@@ -1696,9 +1949,13 @@ def apply_intent(player, enemy, it, log):
                 enemy["rage"] = 0
             if player.vuln > 0:
                 d = int(d * 1.5)
-            taken, blocked = player.take_damage(d)
+            taken, blocked = player.take_damage(d, bleed=True)
             log.append(f"  {enemy['name']} 攻击 {d}，你受到 {taken} 点伤害"
                        + (f"（格挡 {blocked}）" if blocked else ""))
+            if taken > 0 and enemy.get("bleed_on_hit"):   # 地图 2 强怪2
+                player.bleed += enemy["bleed_on_hit"]
+                log.append(f"  ✦ 伤口撕开：你流血 +{enemy['bleed_on_hit']}"
+                           f"（共 {player.bleed} 层）")
             if blocked and player.thorns:
                 enemy["hp"] -= blocked
                 log.append(f"  招架反弹 {blocked} 点伤害")
@@ -1709,13 +1966,14 @@ def apply_intent(player, enemy, it, log):
         enemy["block"] += it[1]
         log.append(f"  {enemy['name']} 获得 {it[1]} 点格挡")
     elif k == "debuff":
+        n = it[2] if len(it) > 2 else 1
         if it[1] == "虚弱":
-            player._weak_next = 1
+            player._weak_next = max(player._weak_next, n)
         elif it[1] == "缓慢":
-            player._slow_next = 1
+            player._slow_next = max(player._slow_next, n)
         elif it[1] == "脆弱":
-            player._vuln_next = 1
-        log.append(f"  {enemy['name']} 对你施加 {it[1]}")
+            player._vuln_next += n
+        log.append(f"  {enemy['name']} 对你施加 {n} 层{it[1]}")
     elif k == "drain":
         taken, _ = player.take_damage(max(0, it[1] + enemy["strength"]))
         enemy["hp"] = min(enemy["max_hp"], enemy["hp"] + taken)
@@ -1727,6 +1985,35 @@ def apply_intent(player, enemy, it, log):
         player.entangle += it[1]
         log.append(f"  {enemy['name']} 对你叠加缠绕，现在 {player.entangle} 层"
                    f"（每回合掉 {player.entangle} 血）")
+    # —— 地图 2 的新意图 ——
+    elif k == "blk_ally":
+        for e in (_CTX.get("enemies") or [enemy]):
+            if e["hp"] > 0:
+                e["block"] += it[1]
+        log.append(f"  {enemy['name']} 让全场敌人获得 {it[1]} 点格挡")
+    elif k == "add_card":
+        n = it[2]
+        put = 0
+        for _ in range(n):
+            if len(player.hand) < MAX_HAND:
+                player.hand.append(it[1])
+                put += 1
+        log.append(f"  {enemy['name']} 往你手里塞了 {put} 张「{it[1]}」")
+    elif k == "add_draw":
+        for _ in range(it[2]):
+            player.draw_pile.append(it[1])
+        random.shuffle(player.draw_pile)
+        log.append(f"  {enemy['name']} 把 {it[2]} 张「{it[1]}」混进你的抽牌堆")
+    elif k == "deck_add":
+        player.deck.append(it[1])
+        log.append(f"  {enemy['name']} 把一张「{it[1]}」永久塞进你的卡组（{len(player.deck)} 张）")
+    elif k == "starve":
+        player.strength -= it[1]
+        player.dex_penalty += it[2]
+        log.append(f"  {enemy['name']} 抽走你 {it[1]} 点力量、{it[2]} 点敏捷（跨回合）")
+    elif k == "self_death":
+        enemy["hp"] = 0
+        log.append(f"  {enemy['name']} 力竭倒下")
 
 
 # ---------------------------------------------------------------- 显示
@@ -1748,6 +2035,8 @@ def show_state(player, enemies, turn):
         st.append(f"力量 {player.strength}")
     if player.dexterity:
         st.append(f"敏捷 {player.dexterity}")
+    if player.bonus_dex:
+        st.append(f"自带敏捷 +{player.bonus_dex}")
     if player.rage:
         st.append(f"怒气 {player.rage}")
     if player.weak:
@@ -1756,6 +2045,10 @@ def show_state(player, enemies, turn):
         st.append("缓慢")
     if player.vuln:
         st.append("脆弱")
+    if player.bleed:
+        st.append(f"流血 {player.bleed}")
+    if player.dex_penalty:
+        st.append(f"敏捷 -{player.dex_penalty}")
     if player.powers:
         st.append("能力：" + "/".join(f"{k}×{v}" if v > 1 else k
                                      for k, v in sorted(player.powers.items())))
@@ -1807,7 +2100,7 @@ def show_state(player, enemies, turn):
     for i, c in enumerate(player.hand, 1):
         cost = card_cost(player, c)
         cs = "免费" if cost == 0 else f"{cost}体"
-        mark = RARITY_MARK.get(CARDS[c].get("rarity"), "·")
+        mark = "✕" if CARDS[c].get("unplayable") else RARITY_MARK.get(CARDS[c].get("rarity"), "·")
         print(f"  {i}. {mark} {c}  [{CARDS[c]['kind']}·{cs}]  {CARDS[c]['text']}")
     print(hr())
     print("输入卡牌序号出牌，其他命令： e 结束回合 / i 说明 / q 退出")
@@ -1845,6 +2138,7 @@ def end_player_turn(player, enemies, log):
 
 def battle(player, enemies, floor_name, policy=None):
     _CTX["policy"] = policy
+    _CTX["enemies"] = enemies
     player.new_battle()
     turn = 1
     log = []
@@ -1884,6 +2178,14 @@ def battle(player, enemies, floor_name, policy=None):
                 continue
             idx = int(cmd) - 1
             name = player.hand[idx]
+            if CARDS[name].get("unplayable"):
+                print("  ✗ 这张牌打不出去（它是敌人塞给你的负担）")
+                fails += 1
+                if fails >= len(player.hand) + 2:
+                    print("  （没有能出的牌，自动结束回合）")
+                    end_player_turn(player, enemies, log)
+                    break
+                continue
             cost = card_cost(player, name)
             if player.stamina < cost:
                 print("  ✗ 体力不够，只能结束回合了")
@@ -2001,19 +2303,28 @@ CARDS_HELP = """
   指定骰子  转运、水银之蛇 可以锁定下一次掷骰的点数
   弃子      这张牌从手牌进弃牌堆时（被丢、回合结束丢掉），给 12 点格挡
   稀有度    ▢ 白 / ◆ 蓝 / ★ 金；层数越高掉落的蓝、金概率越高，BOSS 战必出金卡
+  费用      每张卡自带体力费用（1–4 点，写在手牌的「N体」里）
+  省力      每第 4 张牌免费（按「本场战斗已打出几张」计数；2 层省力每 2 张免费）
   费用      每张卡自带体力费用（1–4 点，写在手牌的「N体」里）；「省力」按 25% 向下取整
   金币      开局 50，事件、商店、战斗掉落都能拿到；只能在商店和部分事件里花
   岔路      每层 2–3 个节点可选；7 层一个 Block，每个 Block 必有一只精英和一只 Boss，
             但同层一定留了别的节点，所以永远能绕开（绕开就没有它们的高额金币和必出金卡）
   眩晕      该敌人这一回合不行动，意图整体延后一回合（和「冻结」的区别：冻结用完就消失）
   饰品      神秘知识：每回合开始 +4 力量，整局有效
-  弹药      角色 4 的资源：每场战斗开始 2 发；消耗弹药的卡弹药不够就打不出去
+  弹药      角色 4 的资源：每场战斗开始 3 发；消耗弹药的卡弹药不够就打不出去
   精准      每点让「消耗弹药的卡」+1 伤害，只在本场战斗有效
   遗物      ▢白 / ◆蓝 / ✦红 / ★金 / ❋彩 五档。开局 3 个栏位，从收藏里挑着带；
             局内捡到的立刻生效、不占栏位，对局结束（不管胜败）都会存进收藏
    重复遗物 已经有的遗物还会再掉；重复的那件不生效，进材料包专供熔炉
    熔炉     地图上的 🔥 节点：一次丢 2–5 件遗物进去，有概率熔出一件更高档的
             （2 件 45% / 3 件 60% / 4 件 75% / 5 件 90%；失败则材料烧成灰）
+  状态牌    吸收 / 自责 / 劫掠 / 废品：敌人塞给你的负担，都打不出去（手牌前标 ✕）
+            吸收=抽到就 -1 力量；自责/劫掠=回合结束还在手上就挨 2 / 6 点（可挡）
+  你的流血  地图 2 强怪2 打的：跨回合保留，你每受到一段伤害都额外 +层数
+  伤害上限  地图 2 精英2：你每回合最多对它造成 50 伤害
+  反伤      地图 2 精英3：你每打它一次未格挡伤害，自己挨 3 点（可挡）
+  三阶段    地图 2 Boss：血量掉到 230 / 100 时换阶段，意图整套换掉，
+            并且分别盯着你的能力 / 攻击 / 技能牌涨力量
 """
 
 
@@ -2496,32 +2807,90 @@ def choose_node(row, player, floor_idx=0):
         print("  ✗ 输序号")
 
 
-def scale_enemies(enemies, block_idx):
-    """第 2 圈起怪物变强：血量 +35%/圈，力量 +2/圈。"""
+def scale_enemies(enemies, block_idx, cfg=None):
+    """第 2 圈起怪物变强：血量按地图的 hp_step 涨，力量按 str_step 涨。"""
+    cfg = cfg or MAPS[1]
     if block_idx <= 0:
         return enemies
-    mul = 1 + 0.35 * block_idx
+    mul = 1 + cfg["hp_step"] * block_idx
     for e in enemies:
         e["max_hp"] = int(round(e["max_hp"] * mul))
         e["hp"] = e["max_hp"]
-        e["strength"] += 2 * block_idx
+        e["strength"] += cfg["str_step"] * block_idx
     return enemies
 
 
-def make_node_enemies(node, block_idx, floor_in_block):
+def _pick_unused(cfg, cats, used):
+    """在给定类别里挑一个这一圈还没出现过的怪；都给完了再看下一个类别。
+    橙子 2026-12-07：一个 7 层循环内怪物不重复出现。"""
+    for cat in cats:
+        pool = [k for k in cfg[cat] if (cat, k) not in used]
+        if pool:
+            key = random.choice(pool)
+            used.add((cat, key))
+            return key, cat
+    # 这一圈所有怪都上过场了（层数超过池子），才允许重复
+    cat = cats[0]
+    key = random.choice(cfg[cat])
+    used.add((cat, key))
+    return key, cat
+
+
+def make_node_enemies(map_id, node, block_idx, floor_in_block):
+    cfg = MAPS[map_id]
+    used = _CTX.setdefault("used_spawns", set())
     if node == NODE_BOSS:
-        return scale_enemies(make_enemies("大树精"), block_idx)
+        used.add(("boss", cfg["boss"]))
+        return scale_enemies(spawn_group(cfg["boss"]), block_idx, cfg)
     if node == NODE_ELITE:
-        return scale_enemies(make_enemies(random.choice(ELITE_POOL)), block_idx)
+        key, _tag = _pick_unused(cfg, ["elite"], used)
+        return scale_enemies(spawn_group(key), block_idx, cfg)
     if block_idx == 0 and floor_in_block <= 1:
-        wave = random.choice(WEAK_POOL)
+        key, _tag = _pick_unused(cfg, ["weak"], used)
     else:
-        wave = (random.choice(WEAK_POOL) if random.random() < 0.45
-                else random.choice(STRONG_POOL))
-    return scale_enemies(make_enemies(wave), block_idx)
+        cats = ["strong", "weak"] if random.random() >= 0.45 else ["weak", "strong"]
+        key, _tag = _pick_unused(cfg, cats, used)
+    return scale_enemies(spawn_group(key), block_idx, cfg)
 
 
 GOLD_DROP = {NODE_BATTLE: (12, 22), NODE_ELITE: (30, 40), NODE_BOSS: 60}
+
+
+# ---------------------------------------------------------------- 调试：开局自带力量 / 敏捷
+# 橙子 2026-12-07：想手动给角色喂一个开局加成，用来试平衡。
+
+def apply_start_bonus(player, strength=0, dex=0):
+    """开局自带的加成，整局有效。
+    力量：直接加进 strength，跨战斗保留、和遗物加的力量叠加。
+    敏捷：每次获得格挡都 +N（相当于挂了 N 件皮靴），会先被「缓慢」打折、
+    再被地图 2 精英 2 的敏捷惩罚扣。
+    """
+    player.strength += strength
+    player.bonus_dex += dex
+    if strength or dex:
+        print(f"  ✦ 开局加成：力量 {strength:+d}（整局）  敏捷 {dex:+d}（每次格挡）")
+
+
+def ask_start_bonus():
+    """一行读「力量 敏捷」，直接回车跳过。返回 (力量, 敏捷)。"""
+    print("  调试：可以给这个角色加开局自带的 力量 / 敏捷（回车跳过）")
+    try:
+        s = input("  力量 敏捷 >> ")
+    except EOFError:
+        return 0, 0
+    s = unicodedata.normalize("NFKC", s).replace(",", " ").strip().lstrip("\ufeff")
+    if not s:
+        return 0, 0
+    vals = []
+    for part in s.split()[:2]:
+        try:
+            vals.append(int(part))
+        except ValueError:
+            print(f"  ✗ 「{part}」不是数字，按 0 算")
+            vals.append(0)
+    while len(vals) < 2:
+        vals.append(0)
+    return vals[0], vals[1]
 
 
 def main():
@@ -2543,6 +2912,31 @@ def main():
             char = int(sys.argv[sys.argv.index("--char") + 1])
         except (IndexError, ValueError):
             pass
+    map_id = None
+    if "--map" in sys.argv:
+        try:
+            map_id = int(sys.argv[sys.argv.index("--map") + 1])
+        except (IndexError, ValueError):
+            pass
+    bonus_str = bonus_dex = None
+    for flag, key in (("--str", "s"), ("--dex", "d")):
+        if flag in sys.argv:
+            try:
+                v = int(sys.argv[sys.argv.index(flag) + 1])
+            except (IndexError, ValueError):
+                v = 0
+            if key == "s":
+                bonus_str = v
+            else:
+                bonus_dex = v
+    # 调试：开局可以自选全部遗物（不看收藏）；--relic-slots N 可以改上限
+    all_relics = "--all-relics" in sys.argv
+    relic_slots = None
+    if "--relic-slots" in sys.argv:
+        try:
+            relic_slots = int(sys.argv[sys.argv.index("--relic-slots") + 1])
+        except (IndexError, ValueError):
+            relic_slots = None
     random.seed(seed)
 
     print(hr("═"))
@@ -2562,15 +2956,37 @@ def main():
             print("  ✗ 输角色序号")
     info = CHARS[char]
     print(f"  角色 {char}「{info['name']}」  生命 {info['hp']}  每回合抽 {info['draw']}")
+    if map_id not in MAPS:
+        print("  选地图：")
+        for mid, m in MAPS.items():
+            tip = "入门：怪物血少、机制简单" if mid == 1 else "对标第三层：血厚、机制多"
+            print(f"    {mid}. {m['name']}（{tip}）")
+        while True:
+            s = input("  输入地图序号 >> ").strip()
+            if s.isdigit() and int(s) in MAPS:
+                map_id = int(s)
+                break
+            print("  ✗ 输地图序号")
+    print(f"  地图 {map_id}「{MAPS[map_id]['name']}」")
     print(f"  整局体力 {RUN_STAMINA}，卡牌按各自的费用扣体力")
     print(f"  地图是岔路：每层 2–3 个节点可选，7 层一个 Block")
     print("  每个 Block 里必有一只精英和一只 Boss，但总有一条路能绕开它们")
     print(f"  开局 {GOLD_START} 金币：问号事件、商店都花/赚金币")
     print(hr("═"))
 
+    if bonus_str is None or bonus_dex is None:
+        s0, d0 = ask_start_bonus()
+        bonus_str = s0 if bonus_str is None else bonus_str
+        bonus_dex = d0 if bonus_dex is None else bonus_dex
+    if bonus_str or bonus_dex:
+        print(f"  开局加成已记录：力量 {bonus_str:+d}  敏捷 {bonus_dex:+d}")
+    print(hr("═"))
+
     load_collection()
     owned = _COLLECTION["owned"]
-    if owned:
+    if all_relics:
+        print(f"  🧪 调试模式：开局可选【全部 {len(RELICS)} 件遗物】（不看收藏，默认不限件数）")
+    elif owned:
         print(f"  遗物收藏：{collection_count()} 件（{len(owned)} 种），开局可以带最多 {RELIC_SLOTS} 个")
     else:
         print("  遗物收藏：还没有东西。打赢弱怪就有机会捡到。")
@@ -2578,14 +2994,18 @@ def main():
     input("回车开始 >> ")
 
     player = Player(char)
-    choose_start_relics(player)
-    run_run(player)
+    apply_start_bonus(player, bonus_str or 0, bonus_dex or 0)
+    choose_start_relics(player, all_relics=all_relics, slots=relic_slots)
+    run_run(player, map_id=map_id)
 
 
-def run_run(player, policy=None, max_floors=None):
+def run_run(player, policy=None, max_floors=None, map_id=1):
     """跑一整局：7 层一个 Block，每层 2–3 个岔路节点。
-    policy(player, enemies) -> 命令字符串；None 表示由玩家输入。"""
+    policy(player, enemies) -> 命令字符串；None 表示由玩家输入。
+    map_id: 1=橡林，2=潮汐墓园。"""
     _CTX["policy"] = policy
+    _CTX["map"] = map_id
+    _CTX["used_spawns"] = set()
     loot = []
     cleared = 0
     cause = "回店"
@@ -2597,9 +3017,10 @@ def run_run(player, policy=None, max_floors=None):
             block = this_block
             rows = gen_block(block)
             seen_events = set()
+            _CTX["used_spawns"] = set()   # 新的一圈：怪物重新开始不重复
         row = rows[i]
         print("\n" + hr("═"))
-        print(f"  ▶ 第 {cleared + 1} 层（第 {block + 1} 圈）   "
+        print(f"  ▶ 第 {cleared + 1} 层（第 {block + 1} 圈）   {MAPS[map_id]['name']}   "
               f"体力 {player.stamina}/{RUN_STAMINA}   金币 {player.gold}")
         print(hr("═"))
         pick = choose_node(row, player, i)
@@ -2608,7 +3029,7 @@ def run_run(player, policy=None, max_floors=None):
         hint = hs[i][pick] if (i < len(hs) and pick < len(hs[i])) else None
 
         if node in (NODE_BATTLE, NODE_ELITE, NODE_BOSS):
-            enemies = make_node_enemies(node, block, i)
+            enemies = make_node_enemies(map_id, node, block, i)
             enemy_names = [e["name"] for e in enemies]
             res = battle(player, enemies, node_label(node), policy)
             if res == "dead":
