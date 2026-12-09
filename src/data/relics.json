@@ -1,0 +1,515 @@
+{
+  "schema_version": 1,
+  "relic_rules": {
+    "relic_slot": 3,
+    "acquired_active_immediately": true,
+    "acquired_use_slot": false,
+    "persist_on_defeat": true,
+    "duplicate_active": false,
+    "duplicate_destination": "material_bag",
+    "rarity_order": [
+      "common",
+      "uncommon",
+      "epic",
+      "legendary",
+      "mythic"
+    ]
+  },
+  "drop_rules": {
+    "scale": 0.5,
+    "scale_options": {
+      "design": 0.5,
+      "prototype": 0.4
+    },
+    "max_per_battle": 1,
+    "independent_rolls_then_random_pick": true
+  },
+  "furnace": {
+    "materials_min": 2,
+    "materials_max": 5,
+    "success_probability_by_count": {
+      "2": 0.45,
+      "3": 0.6,
+      "4": 0.75,
+      "5": 0.9
+    },
+    "upgrade_above_highest_input": 1,
+    "max_output_rarity": "legendary",
+    "consume_on_valid_attempt": true,
+    "if_no_output_pool_keep_materials": true,
+    "duplicate_materials_first": true
+  },
+  "relics": {
+    "bloodied_dagger": {
+      "id": "bloodied_dagger",
+      "name": "沾血匕首",
+      "rarity": "common",
+      "drops": {
+        "weak": 0.2
+      },
+      "text": "力量 +2（永久）",
+      "effects": [
+        [
+          "passive",
+          "strength",
+          2
+        ]
+      ]
+    },
+    "solidified_soul": {
+      "id": "solidified_soul",
+      "name": "凝固灵魂",
+      "rarity": "common",
+      "drops": {
+        "weak": 0.2
+      },
+      "text": "回合结束时，获得等同于手牌数的格挡",
+      "effects": [
+        [
+          "turn_end",
+          "block_per_hand_card",
+          1
+        ]
+      ]
+    },
+    "shield": {
+      "id": "shield",
+      "name": "盾牌",
+      "rarity": "common",
+      "drops": {
+        "weak": 0.1
+      },
+      "text": "回合结束时获得 4 点格挡",
+      "effects": [
+        [
+          "turn_end",
+          "block",
+          4
+        ]
+      ]
+    },
+    "beast_claw": {
+      "id": "beast_claw",
+      "name": "兽爪",
+      "rarity": "common",
+      "drops": {
+        "weak": 0.1
+      },
+      "text": "每打出一张牌，对随机敌人造成 2 点伤害",
+      "effects": [
+        [
+          "card_played",
+          "random_enemy_damage",
+          2
+        ]
+      ]
+    },
+    "skull": {
+      "id": "skull",
+      "name": "头骨",
+      "rarity": "common",
+      "drops": {
+        "weak": 0.1
+      },
+      "text": "每打出一张攻击牌，获得 1 点格挡",
+      "effects": [
+        [
+          "attack_card_played",
+          "block",
+          1
+        ]
+      ]
+    },
+    "bell": {
+      "id": "bell",
+      "name": "铃铛",
+      "rarity": "common",
+      "drops": {
+        "weak": 0.1
+      },
+      "text": "立刻移除卡组里的 1 张牌",
+      "effects": [
+        [
+          "on_gain",
+          "remove_deck_cards",
+          1
+        ]
+      ]
+    },
+    "leather_boots": {
+      "id": "leather_boots",
+      "name": "皮靴",
+      "rarity": "common",
+      "drops": {
+        "weak": 0.1
+      },
+      "text": "敏捷 +1（每次获得格挡都算）",
+      "effects": [
+        [
+          "passive",
+          "dexterity",
+          1
+        ]
+      ]
+    },
+    "small_blood_vial": {
+      "id": "small_blood_vial",
+      "name": "小血瓶",
+      "rarity": "common",
+      "drops": {
+        "weak": 0.1
+      },
+      "text": "战斗结束时回复 1 点生命",
+      "effects": [
+        [
+          "battle_end",
+          "heal",
+          1
+        ]
+      ]
+    },
+    "bear_trap": {
+      "id": "bear_trap",
+      "name": "捕兽夹",
+      "rarity": "uncommon",
+      "drops": {
+        "weak": 0.05
+      },
+      "text": "神秘肉类掉落 +10%（原型：战斗后 10% 多 1 个怪物肉）",
+      "effects": [
+        [
+          "battle_end",
+          "bonus_meat_roll",
+          0.1,
+          1
+        ]
+      ]
+    },
+    "withered_leaf": {
+      "id": "withered_leaf",
+      "name": "枯叶",
+      "rarity": "common",
+      "drops": {
+        "strong": 0.2
+      },
+      "text": "每 3 回合多抽 1 张牌",
+      "effects": [
+        [
+          "turn_start",
+          "draw_every_n_turns",
+          3,
+          1
+        ]
+      ]
+    },
+    "stamen": {
+      "id": "stamen",
+      "name": "花蕊",
+      "rarity": "common",
+      "drops": {
+        "strong": 0.2
+      },
+      "text": "每场战斗一次：回合结束时可以保留 1 张手牌",
+      "effects": [
+        [
+          "turn_end",
+          "retain_once_per_battle",
+          1
+        ]
+      ]
+    },
+    "baguette": {
+      "id": "baguette",
+      "name": "法棍",
+      "rarity": "common",
+      "drops": {
+        "strong": 0.1
+      },
+      "text": "卡组里名字含「打击」的牌 +3 伤害",
+      "effects": [
+        [
+          "attack_damage",
+          "damage_for_card_name_contains",
+          "打击",
+          3
+        ]
+      ]
+    },
+    "quill": {
+      "id": "quill",
+      "name": "羽毛笔",
+      "rarity": "common",
+      "drops": {
+        "strong": 0.1
+      },
+      "text": "每局一次：岔路口可以重掷这一层的节点",
+      "effects": [
+        [
+          "node_choice",
+          "reroll_normal_nodes_once_per_run"
+        ]
+      ]
+    },
+    "candy": {
+      "id": "candy",
+      "name": "糖果",
+      "rarity": "common",
+      "drops": {
+        "strong": 0.1
+      },
+      "text": "每次获得金币，回复 1 点生命",
+      "effects": [
+        [
+          "run_gold_gained",
+          "heal",
+          1
+        ]
+      ]
+    },
+    "torn_cloth": {
+      "id": "torn_cloth",
+      "name": "破布",
+      "rarity": "common",
+      "drops": {
+        "strong": 0.1
+      },
+      "text": "没打出攻击牌就结束回合时，获得 6 点格挡",
+      "effects": [
+        [
+          "turn_end",
+          "block_if_no_attacks",
+          6
+        ]
+      ]
+    },
+    "piggy_bank": {
+      "id": "piggy_bank",
+      "name": "存钱罐",
+      "rarity": "common",
+      "drops": {
+        "strong": 0.1
+      },
+      "text": "每次获得的金币 +5",
+      "effects": [
+        [
+          "run_gold_gained",
+          "bonus_run_gold",
+          5
+        ]
+      ]
+    },
+    "telescope": {
+      "id": "telescope",
+      "name": "望远镜",
+      "rarity": "uncommon",
+      "drops": {
+        "strong": 0.05
+      },
+      "text": "岔路口能看见问号事件的名称",
+      "effects": [
+        [
+          "node_choice",
+          "show_event_name"
+        ]
+      ]
+    },
+    "rusty_axe": {
+      "id": "rusty_axe",
+      "name": "生锈的斧头",
+      "rarity": "uncommon",
+      "drops": {
+        "strong": 0.05
+      },
+      "text": "一回合内对同一敌人连打 5 张攻击牌，力量 +1",
+      "effects": [
+        [
+          "attack_card_played",
+          "strength_after_same_target_streak",
+          5,
+          1
+        ]
+      ]
+    },
+    "horn": {
+      "id": "horn",
+      "name": "号角",
+      "rarity": "common",
+      "drops": {
+        "elite": 0.2
+      },
+      "text": "每回合开始获得 3 点怒气",
+      "effects": [
+        [
+          "turn_start",
+          "rage",
+          3
+        ]
+      ]
+    },
+    "iron_rod": {
+      "id": "iron_rod",
+      "name": "铁棍",
+      "rarity": "common",
+      "drops": {
+        "elite": 0.2
+      },
+      "text": "选 2 张牌，永久 +3 格挡",
+      "effects": [
+        [
+          "on_gain",
+          "upgrade_card_block",
+          2,
+          3
+        ]
+      ]
+    },
+    "spring": {
+      "id": "spring",
+      "name": "泉水",
+      "rarity": "common",
+      "drops": {
+        "elite": 0.1
+      },
+      "text": "力量 +1、敏捷 +1",
+      "effects": [
+        [
+          "passive",
+          "strength",
+          1
+        ],
+        [
+          "passive",
+          "dexterity",
+          1
+        ]
+      ]
+    },
+    "slime_ooze": {
+      "id": "slime_ooze",
+      "name": "史莱姆泥",
+      "rarity": "common",
+      "drops": {
+        "elite_slime": 0.1
+      },
+      "text": "把卡组里 1 张牌的复制品加进卡组",
+      "effects": [
+        [
+          "on_gain",
+          "copy_deck_card",
+          1
+        ]
+      ]
+    },
+    "tin_foil": {
+      "id": "tin_foil",
+      "name": "锡纸",
+      "rarity": "uncommon",
+      "drops": {
+        "elite": 0.05
+      },
+      "text": "精英掉蓝遗物的概率 +10%",
+      "effects": [
+        [
+          "relic_drop_roll",
+          "elite_uncommon_roll_multiplier",
+          1.1
+        ]
+      ]
+    },
+    "gold_nugget": {
+      "id": "gold_nugget",
+      "name": "金块",
+      "rarity": "uncommon",
+      "drops": {
+        "elite": 0.1
+      },
+      "text": "获得 100 金币",
+      "effects": [
+        [
+          "on_gain",
+          "run_gold",
+          100
+        ]
+      ]
+    },
+    "fish_bone": {
+      "id": "fish_bone",
+      "name": "鱼刺",
+      "rarity": "uncommon",
+      "drops": {
+        "elite": 0.1
+      },
+      "text": "每造成一次未被格挡的伤害，给该敌人 1 层流血",
+      "effects": [
+        [
+          "unblocked_hit",
+          "bleed",
+          1
+        ]
+      ]
+    },
+    "banana_peel": {
+      "id": "banana_peel",
+      "name": "香蕉皮",
+      "rarity": "uncommon",
+      "drops": {
+        "elite": 0.1
+      },
+      "text": "敌人的意图有 10% 概率失效",
+      "effects": [
+        [
+          "enemy_intent",
+          "cancel_intent_roll",
+          0.1
+        ]
+      ]
+    },
+    "amber": {
+      "id": "amber",
+      "name": "琥珀",
+      "rarity": "epic",
+      "drops": {
+        "boss": 0.1
+      },
+      "text": "战斗结束时回复 3 点体力",
+      "effects": [
+        [
+          "battle_end",
+          "stamina",
+          3
+        ]
+      ]
+    },
+    "aerial_root": {
+      "id": "aerial_root",
+      "name": "气生根",
+      "rarity": "uncommon",
+      "drops": {
+        "boss": 0.1
+      },
+      "text": "敏捷 +2",
+      "effects": [
+        [
+          "passive",
+          "dexterity",
+          2
+        ]
+      ]
+    },
+    "arcane_knowledge": {
+      "id": "arcane_knowledge",
+      "name": "神秘知识",
+      "rarity": "legendary",
+      "drops": {},
+      "text": "每回合开始力量 +4（「巨大阴影」事件给的）",
+      "effects": [
+        [
+          "turn_start",
+          "strength",
+          4
+        ]
+      ],
+      "event_id": "giant_shadow"
+    }
+  }
+}
