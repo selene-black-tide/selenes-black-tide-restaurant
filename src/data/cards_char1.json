@@ -22,10 +22,18 @@
   "combat_status_rules": {
     "weak_damage_multiplier": 0.5,
     "slow_block_reduction": 0.25,
-    "vulnerable_damage_multiplier": 1.5
+    "vulnerable_damage_multiplier": 1.5,
+    "bleed_damage_per_stack_per_hit": 1,
+    "bleed_clears_at_player_turn_end": true
   },
   "power_rules": {
-    "save_energy_cost_multiplier": 0.75,
+    "save_energy": {
+      "count_scope": "battle",
+      "base_interval": 4,
+      "min_interval": 1,
+      "free_cost": 0
+    },
+    "pierce_bleed_stacks_per_unblocked_hit_per_power_stack": 1,
     "fight_stronger_damage_threshold": 10,
     "stretch_damage_threshold": 5
   },
@@ -42,14 +50,13 @@
     "boss_guaranteed_rarity": "rare"
   },
   "shop": {
-    "card_offers_count": 3,
+    "card_offers_count": 5,
     "card_prices": {
       "common": 30,
       "uncommon": 55,
       "rare": 90
     },
-    "hp_heal_amount": 10,
-    "hp_heal_price": 30,
+    "sells_cards_only": true,
     "catalog_finalized": false
   },
   "cards": {
@@ -270,7 +277,7 @@
       "cost": 2,
       "in_reward_pool": true,
       "exhaust": true,
-      "text": "卡牌体力费用下降 25%（向下取整）",
+      "text": "每第 4 张牌免费，按本场战斗已打出的牌计数；2 层时每第 2 张免费",
       "ops": [["power", "save_energy"]]
     },
     "stretch": {
@@ -292,7 +299,7 @@
       "cost": 3,
       "in_reward_pool": true,
       "exhaust": true,
-      "text": "每次伤害施加 1 层流血",
+      "text": "每次造成未被格挡的伤害后，按能力层数追加流血；本次攻击不吃新增层数",
       "ops": [["power", "pierce_bleed"]]
     },
     "vortex": {
