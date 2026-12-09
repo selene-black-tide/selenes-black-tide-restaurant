@@ -31,11 +31,15 @@ EXPECTED_FILES = [
     "recipes.json",
     "demo_rules.json",
     "cards_char1.json",
+    "cards_char4.json",
+    "relics.json",
     "enemies_map1.json",
     "dungeon.json",
 ]
 
 VALID_RARITIES = {"common", "uncommon", "rare"}
+VALID_RELIC_RARITIES = ("common", "uncommon", "epic", "legendary", "mythic")
+RELIC_DROP_SOURCES = {"weak", "strong", "elite", "elite_slime", "boss"}
 VALID_README_STATUSES = {"已定", "提案", "演示", "未定"}
 SHARED_EVENTS = {"forest_sprite", "lake", "bbq_stall", "mad_tea_party", "goddess", "giant_shadow"}
 
@@ -123,19 +127,21 @@ def is_md_separator(cells: list[str]) -> bool:
     return bool(cells) and all(c and set(c) <= {"-", ":", " "} for c in cells)
 
 
-def parse_readme_tables(path: Path) -> tuple[list[tuple[int, str, str]], set[str], set[str]]:
+def parse_readme_tables(path: Path) -> tuple[list[tuple[int, str, str]], set[str], set[str], set[str]]:
     """解析 README.md 中的状态列与效果指令表。
 
     返回:
-        (status_rows, card_op_names, enemy_intent_names)
+        (status_rows, card_op_names, enemy_intent_names, relic_op_names)
         - status_rows: [(行号, 字段路径, 状态值), ...]
         - card_op_names: 8.1 卡牌效果指令表中的指令名集合
         - enemy_intent_names: 8.2 敌人意图指令表中的指令名集合
+        - relic_op_names: 8.3 遗物效果指令表中的指令名集合
     """
     lines = path.read_text(encoding="utf-8").splitlines()
     status_rows: list[tuple[int, str, str]] = []
     card_ops: set[str] = set()
     enemy_intents: set[str] = set()
+    relic_ops: set[str] = set()
 
     current_h3 = ""
     i = 0
@@ -168,12 +174,14 @@ def parse_readme_tables(path: Path) -> tuple[list[tuple[int, str, str]], set[str
                             card_ops.add(cmd)
                         elif "敌人意图指令" in current_h3:
                             enemy_intents.add(cmd)
+                        elif "遗物效果指令" in current_h3:
+                            relic_ops.update(name.strip().strip("`") for name in cells[cmd_idx].split(" / "))
                     j += 1
                 i = j
                 continue
         i += 1
 
-    return status_rows, card_ops, enemy_intents
+    return status_rows, card_ops, enemy_intents, relic_ops
 
 
 def collect_enemy_intent_ops(intent: list[Any], out: set[str]) -> None:
@@ -194,7 +202,7 @@ def main() -> int:
     print(" M1 配置表自动校验 (tools/check_data.py)")
     print("========================================")
 
-    # 1. 加载全部 7 张 JSON 并检查重复 key
+    # 1. 加载全部配置 JSON 并检查重复 key
     tables: dict[str, dict[str, Any]] = {}
     for fname in EXPECTED_FILES:
         tables[fname] = load_json_strict(DATA_DIR / fname, checker)
@@ -209,6 +217,8 @@ def main() -> int:
     rec_tbl = tables["recipes.json"]
     demo_tbl = tables["demo_rules.json"]
     cards_tbl = tables["cards_char1.json"]
+    cards4_tbl = tables["cards_char4.json"]
+    relic_tbl = tables["relics.json"]
     enemies_tbl = tables["enemies_map1.json"]
     dungeon_tbl = tables["dungeon.json"]
 
@@ -218,7 +228,8 @@ def main() -> int:
     recipe_ids = check_id_map("recipes.json", "recipes", rec_tbl["recipes"], checker)
     card_ids = check_id_map("cards_char1.json", "cards", cards_tbl["cards"], checker)
     enemy_ids = check_id_map("enemies_map1.json", "enemies", enemies_tbl["enemies"], checker)
-    relic_ids = check_id_map("dungeon.json", "event_relics", dungeon_tbl["event_relics"], checker)
+    card4_ids = check_id_map("cards_char4.json", "cards", cards4_tbl["cards"], checker)
+    relic_ids = check_id_map("relics.json", "relics", relic_tbl["relics"], checker)
     event_ids = check_id_map("dungeon.json", "events", dungeon_tbl["events"], checker)
 
     # 列表型条目 ID 唯一性：staff 与 event.choices
@@ -290,7 +301,7 @@ def main() -> int:
     dist_sum = sum(float(x["probability"]) for x in demo_tbl["special_order"]["daily_count_distribution"])
     checker.check(abs(dist_sum - 1.0) < 1e-9, f"特殊单每日数量分布概率之和应为 1.0（实际 {dist_sum}）")
 
-    # 3.5 cards_char1.json（对照 game.py 53177b2）
+    # 3.5 卡牌配置（对照 game.py 1fac1d5 与角色 4 的 12-08 设计）
     checker.check_eq(len(cards_tbl["character"]["deck"]), 9, "角色 1 初始卡组共 9 张")
     for cid in cards_tbl["character"]["deck"]:
         checker.check(cid in card_ids, f"初始卡组引用有效卡牌: {cid}")
@@ -301,6 +312,67 @@ def main() -> int:
         checker.check(c["rarity"] in VALID_RARITIES, f"cards.{cid}.rarity 属于 common/uncommon/rare")
     checker.check_eq(set(cards_tbl["shop"]["card_prices"].keys()), VALID_RARITIES, "商店卡价覆盖 common/uncommon/rare")
     checker.check("stamina_pack_price" not in cards_tbl["shop"], "商店表不包含已确认删除的体力包")
+
+    shop = cards_tbl["shop"]
+    checker.check(shop["sells_cards_only"] is True, "地牢商店只向玩家卖卡")
+    for field in ("hp_heal_amount", "hp_heal_price", "stamina_pack_price"):
+        checker.check(field not in shop, f"地牢不卖生命或体力：不应存在 {field}")
+    checker.check_eq(shop["card_offers_count"], 5, "当前原型地牢商店摆 5 张卡")
+
+    power = cards_tbl["power_rules"]
+    checker.check("save_energy_cost_multiplier" not in power, "省力不再使用旧的向下取整折扣")
+    energy = power["save_energy"]
+    checker.check_eq(energy["count_scope"], "battle", "省力在整场战斗计数")
+    checker.check_eq(energy["free_cost"], 0, "省力触发时费用为 0")
+    valid_intervals = (
+        type(energy.get("base_interval")) is int and energy["base_interval"] > 0
+        and type(energy.get("min_interval")) is int and energy["min_interval"] > 0
+    )
+    checker.check(valid_intervals, "省力的基础及最短间隔为正整数")
+    if valid_intervals:
+        for stacks, expected in ((1, [1, 1, 1, 0]), (2, [1, 0, 1, 0])):
+            interval = max(energy["min_interval"], energy["base_interval"] // stacks)
+            costs = [energy["free_cost"] if n % interval == 0 else 1 for n in range(1, 5)]
+            checker.check_eq(costs, expected, f"省力 {stacks} 层：前四张 1 费牌费用")
+    checker.check(cards_tbl["combat_status_rules"]["bleed_clears_at_player_turn_end"] is True,
+                  "敌方流血在玩家回合结束时清零")
+    checker.check_eq(cards_tbl["combat_status_rules"]["bleed_damage_per_stack_per_hit"], 1,
+                     "每层敌方流血在每段伤害中追加 1")
+
+    char4 = cards4_tbl["character"]
+    checker.check_eq(char4["id"], "char_4", "角色 4 配置 ID")
+    checker.check_eq(len(card4_ids), 29, "角色 4 卡库共 29 种")
+    checker.check_eq(len(char4["deck"]), 10, "角色 4 初始卡组共 10 张")
+    for cid in char4["deck"]:
+        checker.check(cid in card4_ids, f"角色 4 初始牌引用有效：{cid}")
+        if cid in card4_ids:
+            checker.check(cards4_tbl["cards"][cid]["in_reward_pool"] is False, f"初始牌不进奖励池：{cid}")
+    for cid in ("strike", "defend"):
+        shared = {k: v for k, v in cards4_tbl["cards"][cid].items() if k != "ammo_cost"}
+        checker.check_eq(shared, cards_tbl["cards"][cid], f"角色 1/4 共用基础牌定义一致：{cid}")
+    pool = cards4_tbl["reward_pool"]
+    checker.check_eq(len(pool), 25, "角色 4 奖励池有 25 张")
+    checker.check_eq(len(set(pool)), len(pool), "角色 4 奖励池无重复")
+    for cid in pool:
+        checker.check(cid in card4_ids, f"角色 4 奖励池引用有效：{cid}")
+    checker.check_eq(set(pool), {cid for cid, c in cards4_tbl["cards"].items() if c["in_reward_pool"]},
+                     "角色 4 奖励池名单与各卡标记一致")
+    rarity_counts = {r: sum(c["in_reward_pool"] and c["rarity"] == r
+                            for c in cards4_tbl["cards"].values()) for r in VALID_RARITIES}
+    checker.check_eq(rarity_counts, {"common": 9, "uncommon": 11, "rare": 5}, "角色 4 奖励池的稀有度分布")
+    checker.check_eq(cards4_tbl["ammo_rules"]["initial_per_battle"], 3, "角色 4 战斗开局为 3 发弹药")
+    checker.check(cards4_tbl["ammo_rules"]["max_ammo"] is None, "弹药无上限")
+    for cid, c in cards4_tbl["cards"].items():
+        checker.check(c["rarity"] in VALID_RARITIES, f"角色 4 卡牌 {cid} 稀有度合法")
+        checker.check(type(c["cost"]) is int and 1 <= c["cost"] <= 3, f"角色 4 卡牌 {cid} 费用合法")
+        n = c["ammo_cost"]
+        checker.check((type(n) is int and n >= 0) or (cid == "all_out_shot" and n == "all"),
+                      f"角色 4 卡牌 {cid} 弹药费用合法")
+        if c["kind"] == "power":
+            checker.check(c["exhaust"] is True, f"能力牌打出后消耗：{cid}")
+    all_out = cards4_tbl["cards"]["all_out_shot"]
+    checker.check_eq(all_out["ammo_cost"], "all", "全力射击消耗全部弹药")
+    checker.check_eq(all_out["ops"], [["ammo_all_shot", 15]], "全力射击使用逐发攻击指令")
 
     # 3.6 enemies_map1.json（对照 game.py 53177b2）
     checker.check("loop_scaling" not in enemies_tbl, "敌人表不包含已确认删除的每圈成长规则")
@@ -330,8 +402,8 @@ def main() -> int:
         if ev_id in SHARED_EVENTS:
             checker.check_eq(
                 ev["owner_characters"],
-                ["char_1", "char_2", "char_3"],
-                f"通用事件 {ev_id} 归属为 char_1/char_2/char_3",
+                ["char_1", "char_2", "char_3", "char_4"],
+                f"通用事件 {ev_id} 归属为 char_1/char_2/char_3/char_4",
             )
         elif ev_id == "beast_corpse":
             checker.check_eq(
@@ -348,10 +420,54 @@ def main() -> int:
             if "meat" in eff:
                 checker.check("meat" in ing_ids, f"事件 {ev_id}.{ch['id']} 引用有效食材 meat")
 
+    cycle = dungeon_tbl["map_cycle"]
+    checker.check_eq(cycle["normal_node_weights"]["furnace"], 1, "熔炉节点权重为 1")
+    checker.check_eq(cycle["furnace_min_layer_in_cycle"], 2, "熔炉不出在圈内第 1 层")
+    checker.check_eq(cycle["max_furnaces_per_cycle"], 1, "每圈最多一个熔炉")
+    checker.check("event_relics" not in dungeon_tbl, "地牢不重复定义遗物")
+
+    checker.check_eq(len(relic_ids), 29, "地图 1 战斗遗物共 29 件")
+    checker.check_eq(tuple(relic_tbl["relic_rules"]["rarity_order"]), VALID_RELIC_RARITIES, "遗物五档稀有度顺序")
+    checker.check_eq(relic_tbl["drop_rules"]["max_per_battle"], 1, "一场战斗最多掉一件遗物")
+    drop_rules = relic_tbl["drop_rules"]
+    checker.check_eq(drop_rules["scale"], drop_rules["scale_options"]["design"], "掉落系数默认设计口径")
+    for mode, scale in drop_rules["scale_options"].items():
+        checker.check(type(scale) in (int, float) and 0 <= scale <= 1, f"遗物掉落系数 {mode} 合法")
+    relic_ops = set()
+    rarity_counts = {r: 0 for r in VALID_RELIC_RARITIES}
+    for rid, relic in relic_tbl["relics"].items():
+        if relic["rarity"] in rarity_counts:
+            rarity_counts[relic["rarity"]] += 1
+        checker.check(relic["rarity"] in VALID_RELIC_RARITIES, f"遗物 {rid} 稀有度合法")
+        for src, chance in relic["drops"].items():
+            checker.check(src in RELIC_DROP_SOURCES, f"遗物 {rid} 战后来源已登记：{src}")
+            checker.check(type(chance) in (int, float) and 0 <= chance <= 1,
+                          f"遗物 {rid} 的 {src} 概率位于 0～1")
+        if "event_id" in relic:
+            event = dungeon_tbl["events"].get(relic["event_id"])
+            checker.check(not relic["drops"] and event is not None, f"事件遗物 {rid} 不从战斗掉落且来源事件存在")
+            if event is not None:
+                checker.check(any(c["effects"].get("add_relic") == rid for c in event["choices"]),
+                              f"事件 {relic['event_id']} 引用遗物 {rid}")
+        else:
+            checker.check(bool(relic["drops"]), f"遗物 {rid} 有已登记的战后来源")
+        checker.check(bool(relic["effects"]), f"遗物 {rid} 有效果")
+        for op in relic["effects"]:
+            valid = isinstance(op, list) and len(op) >= 2 and all(isinstance(x, str) for x in op[:2])
+            checker.check(valid, f"遗物 {rid} 触发与指令有效")
+            if valid:
+                relic_ops.add(op[1])
+    checker.check_eq(rarity_counts, {"common": 19, "uncommon": 8, "epic": 1, "legendary": 1, "mythic": 0},
+                     "地图 1 的战斗遗物稀有度分布")
+    furnace = relic_tbl["furnace"]
+    checker.check_eq((furnace["materials_min"], furnace["materials_max"]), (2, 5), "熔炉投入 2～5 件")
+    checker.check_eq(furnace["success_probability_by_count"], {"2": .45, "3": .60, "4": .75, "5": .90},
+                     "熔炉仍沿用原型演示概率")
+
     # 3.8 README.md 状态列规范与效果指令表覆盖校验
     checker.check(README_PATH.exists(), "src/data/README.md 存在")
     if README_PATH.exists():
-        status_rows, doc_card_ops, doc_enemy_intents = parse_readme_tables(README_PATH)
+        status_rows, doc_card_ops, doc_enemy_intents, doc_relic_ops = parse_readme_tables(README_PATH)
         checker.check(len(status_rows) > 0, "README.md 解析到字段说明表状态列")
         for line_no, field_name, status_val in status_rows:
             checker.check(
@@ -360,11 +476,15 @@ def main() -> int:
             )
 
         json_card_ops: set[str] = set()
-        for cid, card in cards_tbl["cards"].items():
-            for op in card["ops"]:
-                checker.check(isinstance(op, list) and len(op) > 0 and isinstance(op[0], str), f"cards.{cid} 指令格式有效")
-                if isinstance(op, list) and op and isinstance(op[0], str):
-                    json_card_ops.add(op[0])
+        for char_table in (cards_tbl, cards4_tbl):
+            for cid, card in char_table["cards"].items():
+                for op in card["ops"]:
+                    valid = isinstance(op, list) and bool(op) and isinstance(op[0], str)
+                    checker.check(valid, f"cards.{cid} 指令格式有效")
+                    if valid:
+                        json_card_ops.add(op[0])
+                        if op[0] == "power":
+                            checker.check(len(op) == 2 and op[1] == cid, f"能力指令引用自身 ID：{cid}")
 
         json_enemy_intents: set[str] = set()
         for eid, enemy in enemies_tbl["enemies"].items():
@@ -375,6 +495,9 @@ def main() -> int:
         checker.check(len(doc_enemy_intents) > 0, "README.md 效果指令表包含敌人意图指令")
         for op in sorted(json_card_ops):
             checker.check(op in doc_card_ops, f"卡牌效果指令 {op!r} 已登记在 README.md 效果指令表")
+        checker.check(bool(doc_relic_ops), "README.md 包含遗物效果指令")
+        for op in sorted(relic_ops):
+            checker.check(op in doc_relic_ops, f"遗物效果指令 {op!r} 已登记在 README.md")
         for op in sorted(json_enemy_intents):
             checker.check(op in doc_enemy_intents, f"敌人意图指令 {op!r} 已登记在 README.md 效果指令表")
 
