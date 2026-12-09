@@ -1,0 +1,610 @@
+{
+  "schema_version": 1,
+  "character": {
+    "id": "char_4",
+    "name": "弹药",
+    "hp": 45,
+    "draw_per_turn": 5,
+    "max_hand": 10,
+    "ability": "每场战斗开始时获得 3 发弹药",
+    "deck": [
+      "strike",
+      "strike",
+      "strike",
+      "strike",
+      "defend",
+      "defend",
+      "defend",
+      "defend",
+      "fire",
+      "load_ammo"
+    ]
+  },
+  "ammo_rules": {
+    "initial_per_battle": 3,
+    "resets_after_battle": true,
+    "max_ammo": null,
+    "requires_sufficient_ammo": true
+  },
+  "precision_rules": {
+    "initial": 0,
+    "battle_only": true,
+    "only_ammo_cards": true,
+    "per_hit": true
+  },
+  "reward_pool": [
+    "semi_auto_fire",
+    "prone_shot",
+    "scatter_shot",
+    "triple_shot",
+    "all_out_shot",
+    "crossfire",
+    "elbow_strike",
+    "forward_thrust",
+    "handcannon",
+    "rupture",
+    "cover",
+    "empty_gun",
+    "ammo_pouch",
+    "quick_load",
+    "aim",
+    "chamber_round",
+    "eject_casing",
+    "vital_analysis",
+    "forward_roll",
+    "search",
+    "reload",
+    "target_practice",
+    "armory",
+    "stray_bullet",
+    "battle_ready"
+  ],
+  "cards": {
+    "strike": {
+      "id": "strike",
+      "name": "打击",
+      "kind": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": false,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "打 6",
+      "ops": [
+        [
+          "dmg",
+          6
+        ]
+      ]
+    },
+    "defend": {
+      "id": "defend",
+      "name": "防御",
+      "kind": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": false,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "防 5",
+      "ops": [
+        [
+          "block",
+          5
+        ]
+      ]
+    },
+    "fire": {
+      "id": "fire",
+      "name": "发射",
+      "kind": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": false,
+      "exhaust": false,
+      "ammo_cost": 1,
+      "text": "消耗 1 弹，打 25",
+      "ops": [
+        [
+          "dmg",
+          25
+        ]
+      ]
+    },
+    "load_ammo": {
+      "id": "load_ammo",
+      "name": "装填",
+      "kind": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": false,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "获得 2 发弹药",
+      "ops": [
+        [
+          "ammo",
+          2
+        ]
+      ]
+    },
+    "semi_auto_fire": {
+      "id": "semi_auto_fire",
+      "name": "半自动开火",
+      "kind": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 1,
+      "text": "打 15，消耗 1 弹后补 1 弹",
+      "ops": [
+        [
+          "dmg",
+          15
+        ],
+        [
+          "ammo",
+          1
+        ]
+      ]
+    },
+    "prone_shot": {
+      "id": "prone_shot",
+      "name": "匍匐射击",
+      "kind": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 1,
+      "text": "防 5，打 17（耗 1 弹）",
+      "ops": [
+        [
+          "block",
+          5
+        ],
+        [
+          "dmg",
+          17
+        ]
+      ]
+    },
+    "scatter_shot": {
+      "id": "scatter_shot",
+      "name": "散射",
+      "kind": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 2,
+      "text": "全体 16（耗 2 弹）",
+      "ops": [
+        [
+          "dmg_all",
+          16
+        ]
+      ]
+    },
+    "triple_shot": {
+      "id": "triple_shot",
+      "name": "三发射击",
+      "kind": "attack",
+      "rarity": "uncommon",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 3,
+      "text": "打 16×3（耗 3 弹）",
+      "ops": [
+        [
+          "dmg",
+          16
+        ],
+        [
+          "dmg",
+          16
+        ],
+        [
+          "dmg",
+          16
+        ]
+      ]
+    },
+    "all_out_shot": {
+      "id": "all_out_shot",
+      "name": "全力射击",
+      "kind": "attack",
+      "rarity": "rare",
+      "cost": 3,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": "all",
+      "text": "消耗全部弹药，每发基础 15 伤；每一发都独立计算力量",
+      "ops": [
+        [
+          "ammo_all_shot",
+          15
+        ]
+      ]
+    },
+    "crossfire": {
+      "id": "crossfire",
+      "name": "交叉射击",
+      "kind": "attack",
+      "rarity": "uncommon",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 1,
+      "text": "打 16 抽 2（耗 1 弹）",
+      "ops": [
+        [
+          "dmg",
+          16
+        ],
+        [
+          "draw",
+          2
+        ]
+      ]
+    },
+    "elbow_strike": {
+      "id": "elbow_strike",
+      "name": "肘击",
+      "kind": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "打 12，虚弱 1",
+      "ops": [
+        [
+          "dmg",
+          12
+        ],
+        [
+          "weak_enemy",
+          1
+        ]
+      ]
+    },
+    "forward_thrust": {
+      "id": "forward_thrust",
+      "name": "前刺",
+      "kind": "attack",
+      "rarity": "uncommon",
+      "cost": 2,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "打 9，下一张非「双重释放」的牌效果执行两次",
+      "ops": [
+        [
+          "dmg",
+          9
+        ],
+        [
+          "double_next"
+        ]
+      ]
+    },
+    "handcannon": {
+      "id": "handcannon",
+      "name": "手炮",
+      "kind": "attack",
+      "rarity": "rare",
+      "cost": 3,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 1,
+      "text": "打 16（每获得 1 弹 +4），耗 1 弹",
+      "ops": [
+        [
+          "handcannon",
+          16,
+          4
+        ]
+      ]
+    },
+    "rupture": {
+      "id": "rupture",
+      "name": "击溃",
+      "kind": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 1,
+      "text": "打 16，流血 5（耗 1 弹）",
+      "ops": [
+        [
+          "dmg",
+          16
+        ],
+        [
+          "bleed",
+          5
+        ]
+      ]
+    },
+    "cover": {
+      "id": "cover",
+      "name": "掩体",
+      "kind": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "防 10，获得 1 弹",
+      "ops": [
+        [
+          "block",
+          10
+        ],
+        [
+          "ammo",
+          1
+        ]
+      ]
+    },
+    "empty_gun": {
+      "id": "empty_gun",
+      "name": "空枪",
+      "kind": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 1,
+      "text": "防 12（耗 1 弹）",
+      "ops": [
+        [
+          "block",
+          12
+        ]
+      ]
+    },
+    "ammo_pouch": {
+      "id": "ammo_pouch",
+      "name": "子弹袋",
+      "kind": "skill",
+      "rarity": "uncommon",
+      "cost": 2,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "获得 3 弹，下回合再 +1 弹",
+      "ops": [
+        [
+          "ammo",
+          3
+        ],
+        [
+          "ammo_next",
+          1
+        ]
+      ]
+    },
+    "quick_load": {
+      "id": "quick_load",
+      "name": "快速装填",
+      "kind": "skill",
+      "rarity": "common",
+      "cost": 2,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "获得 2 弹，抽 2",
+      "ops": [
+        [
+          "ammo",
+          2
+        ],
+        [
+          "draw",
+          2
+        ]
+      ]
+    },
+    "aim": {
+      "id": "aim",
+      "name": "瞄准",
+      "kind": "skill",
+      "rarity": "uncommon",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "精准 +4",
+      "ops": [
+        [
+          "precision",
+          4
+        ]
+      ]
+    },
+    "chamber_round": {
+      "id": "chamber_round",
+      "name": "上膛",
+      "kind": "skill",
+      "rarity": "rare",
+      "cost": 2,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "精准 +2，抽 2，获得 1 弹",
+      "ops": [
+        [
+          "precision",
+          2
+        ],
+        [
+          "draw",
+          2
+        ],
+        [
+          "ammo",
+          1
+        ]
+      ]
+    },
+    "eject_casing": {
+      "id": "eject_casing",
+      "name": "退壳",
+      "kind": "skill",
+      "rarity": "uncommon",
+      "cost": 1,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "抽 2，弃牌堆 1 张放回抽牌堆顶",
+      "ops": [
+        [
+          "draw",
+          2
+        ],
+        [
+          "discard_to_top"
+        ]
+      ]
+    },
+    "vital_analysis": {
+      "id": "vital_analysis",
+      "name": "要害分析",
+      "kind": "skill",
+      "rarity": "rare",
+      "cost": 3,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "这回合对敌人造成 2 倍伤害",
+      "ops": [
+        [
+          "dmg_double_turn"
+        ]
+      ]
+    },
+    "forward_roll": {
+      "id": "forward_roll",
+      "name": "前滚翻",
+      "kind": "skill",
+      "rarity": "uncommon",
+      "cost": 2,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "防 12",
+      "ops": [
+        [
+          "block",
+          12
+        ]
+      ]
+    },
+    "search": {
+      "id": "search",
+      "name": "搜寻",
+      "kind": "skill",
+      "rarity": "common",
+      "cost": 2,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 0,
+      "text": "消耗全部手牌，每张换 1 发弹药",
+      "ops": [
+        [
+          "search_ammo"
+        ]
+      ]
+    },
+    "reload": {
+      "id": "reload",
+      "name": "换弹",
+      "kind": "skill",
+      "rarity": "uncommon",
+      "cost": 2,
+      "in_reward_pool": true,
+      "exhaust": false,
+      "ammo_cost": 2,
+      "text": "抽 5（耗 2 弹）",
+      "ops": [
+        [
+          "draw",
+          5
+        ]
+      ]
+    },
+    "target_practice": {
+      "id": "target_practice",
+      "name": "打靶",
+      "kind": "power",
+      "rarity": "uncommon",
+      "cost": 2,
+      "in_reward_pool": true,
+      "exhaust": true,
+      "ammo_cost": 0,
+      "text": "每回合开始精准 +2",
+      "ops": [
+        [
+          "power",
+          "target_practice"
+        ]
+      ]
+    },
+    "armory": {
+      "id": "armory",
+      "name": "武器库",
+      "kind": "power",
+      "rarity": "uncommon",
+      "cost": 2,
+      "in_reward_pool": true,
+      "exhaust": true,
+      "ammo_cost": 0,
+      "text": "每回合开始获得 1 发弹药",
+      "ops": [
+        [
+          "power",
+          "armory"
+        ]
+      ]
+    },
+    "stray_bullet": {
+      "id": "stray_bullet",
+      "name": "流弹",
+      "kind": "power",
+      "rarity": "uncommon",
+      "cost": 2,
+      "in_reward_pool": true,
+      "exhaust": true,
+      "ammo_cost": 0,
+      "text": "每消耗 1 发弹药，对随机敌人 6 伤",
+      "ops": [
+        [
+          "power",
+          "stray_bullet"
+        ]
+      ]
+    },
+    "battle_ready": {
+      "id": "battle_ready",
+      "name": "整装待发",
+      "kind": "power",
+      "rarity": "rare",
+      "cost": 3,
+      "in_reward_pool": true,
+      "exhaust": true,
+      "ammo_cost": 0,
+      "text": "每回合开始塞一张随机耗弹牌进手牌",
+      "ops": [
+        [
+          "power",
+          "battle_ready"
+        ]
+      ]
+    }
+  }
+}
