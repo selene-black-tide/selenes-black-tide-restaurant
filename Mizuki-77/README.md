@@ -19,6 +19,8 @@
 | [参考图索引.md](参考图索引.md) | 16 组第三方卡牌卡面的参考索引。**图本身不入库**（12 MB + 版权），在本机 `_local/images/` |
 | [artworks/](artworks/) | **示意图工作目录**——桌面 `artworks` 文件夹的镜像（`.sai2` 源文件 + 导出图），每天 23:00 自动同步。目前有 `餐厅部分示意图`（布局稿初稿）和 `卡面演示` |
 | [tools/character-prompt-studio/](../tools/character-prompt-studio/) | 人物提示词图鉴 Antigravity 右侧边栏插件（v1.4.0，1160 视觉词条 / 577 实图 / 52 全配图画风 / 120 角色模板）；本体统一放 `tools/` 全队共用，独立仓库见 [Mizuki-77/character-prompt-studio](https://github.com/Mizuki-77/character-prompt-studio) |
+| [NAGA画风风格提示词.md](NAGA画风风格提示词.md) | 2026-12-09 定稿的 NAGA 画师风格提示词记忆（头脸麻糬圆颊、针细溶肤齐刘海、双色发光宝石眼、8 大减法微表情；含 Gemini 中英文完整版、头脸/头发/表情模块化注入段与 ComfyUI 套件） |
+| [NAGA风格样本归类表.md](NAGA风格样本归类表.md) | 40 张 NAGA 本地参考图全量索引与 LoRA 清洗种子集（图本身在 `AI_creation_style/naga-style/`，已走 `.git/info/exclude` 忽略、不入库） |
 
 > **示意图一律放 [`artworks/`](artworks/)**，别在这个目录根部再放散图——那里是桌面 `artworks` 文件夹的镜像，散图会跟同步内容各存一份、各改一遍，最后不知道哪个是新的。
 > 美术调研的**原始抓取件**（2 MB HTML + 410 KB 提取文本）不入库，留在本机 `_local/调研原始件/`。理由写在索引开头。
