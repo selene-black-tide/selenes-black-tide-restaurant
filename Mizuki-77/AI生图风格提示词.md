@@ -1,7 +1,7 @@
 ---
 title: AI生图风格提示词
 status: 定稿
-updated: 2026-12-07
+updated: 2026-12-09
 owner: Mizuki
 tags: [美术, 提示词, 画风, Gemini, ComfyUI]
 ---
@@ -17,7 +17,7 @@ tags: [美术, 提示词, 画风, Gemini, ComfyUI]
 
 > **2026-12-07 组长最终定稿（已写入 `AGENTS.md` 硬规则 R10 与 `游戏理念.md`，仅在 `games` 工作区生效）**：
 > - **角色单独立绘 / 档案展示 / 宣传与卡面插画**：锁定采用 **风格 B（晴空强逆光 · 空气感剧场精插风）**，定风基准见 [characters/莉拉-常服单独立绘-风格B.jpg](characters/莉拉-常服单独立绘-风格B.jpg)。
-> - **游戏内对话半身立绘（Galgame 多动作/多表情差分）**：锁定采用 **统一母风格（高调清透细彩线 · 日系粉彩光影二次元）**，背景锁死 **纯净 `#EAECEF` 浅灰无渐变无投影底**（衬托浅发与白领，方便一键抠透明底、同动作像素级对齐与后续缩像素），定风基准见 [characters/莉拉-常服统一母风格-试稿.jpg](characters/莉拉-常服统一母风格-试稿.jpg) 与实产差分包 [characters/lyra-galgame-halfbody/](characters/lyra-galgame-halfbody/)（`896×1200`）。
+> - **游戏内对话半身立绘（Galgame 多动作/多表情差分）**：锁定采用 **统一母风格（高调清透细彩线 · 日系粉彩光影二次元）**，背景锁死 **纯净 `#EAECEF` 浅灰无渐变无投影底**（衬托浅发与白领，方便一键抠透明底、同动作像素级对齐与后续缩像素），定风基准见 [characters/莉拉-常服立绘-v2.jpg](characters/莉拉-常服立绘-v2.jpg)、[characters/莉拉-居家服立绘-v2.jpg](characters/莉拉-居家服立绘-v2.jpg) 与 V2 双套实产差分包 [characters/lyra-v2-casual-halfbody/](characters/lyra-v2-casual-halfbody/)、[characters/lyra-v2-loungewear-halfbody/](characters/lyra-v2-loungewear-halfbody/)（`1752×2336`；早期 V1 试稿与旧差分已归档至 [characters/archive/](characters/archive/)）。
 
 完整逐张分析全部 100 张参考图后，结论非常明确：
 

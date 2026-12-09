@@ -14,13 +14,24 @@
 
 | 路径 | 内容 |
 |---|---|
-| [调研/美术工具调研索引.md](调研/美术工具调研索引.md) | 2026-11-25 查证 AI 美术工具的检索记录：17 个官方页面的溯源表、结论落在哪份文档 |
-| [归档/游戏理念-20261125.md](归档/游戏理念-20261125.md) | `游戏理念.md` 在 2026-11-25 22:30 那版的快照（按权重重排之前的形态） |
-| [参考图索引.md](参考图索引.md) | 16 组第三方卡牌卡面的参考索引。**图本身不入库**（12 MB + 版权），在本机 `_local/images/` |
-| [artworks/](artworks/) | **示意图工作目录**——桌面 `artworks` 文件夹的镜像（`.sai2` 源文件 + 导出图），每天 23:00 自动同步。目前有 `餐厅部分示意图`（布局稿初稿）和 `卡面演示` |
-| [tools/character-prompt-studio/](../tools/character-prompt-studio/) | 人物提示词图鉴 Antigravity 右侧边栏插件（v1.4.0，1160 视觉词条 / 577 实图 / 52 全配图画风 / 120 角色模板）；本体统一放 `tools/` 全队共用，独立仓库见 [Mizuki-77/character-prompt-studio](https://github.com/Mizuki-77/character-prompt-studio) |
+| [characters/](characters/) | **角色立绘最新区**——仅保留最新定稿与有效基准：莉拉 V2 常服/居家服全身（`莉拉-常服立绘-v2.jpg`、`莉拉-居家服立绘-v2.jpg`）、V2 双套 Galgame 半身差分（`lyra-v2-casual-halfbody/`、`lyra-v2-loungewear-halfbody/`）及 R10 风格 B 单独立绘基准（`莉拉-常服单独立绘-风格B.jpg`） |
+| [characters/archive/](characters/archive/) | **角色立绘历史与支线归档**——已替代的莉拉 V1 双全身、12-07 统一母风格试稿、V1 常服半身差分（`lyra-galgame-halfbody/`）及独立 NAGA 风格居家服（`lyra-naga-loungewear/`） |
+| [设定-角色总表.md](设定-角色总表.md) | 餐馆常驻（诺亚 / 莉拉 / 布兰德）与肉鸽 4 角色人设及立绘总索引 |
+| [交接-人设与立绘报告.md](交接-人设与立绘报告.md) | 兄妹人设与莉拉 V2 全套立绘落盘清单及出图避坑约束 |
+| [AI生图风格提示词.md](AI生图风格提示词.md) | 项目 R10 定稿双轨画风提示词手册（统一母风格 + 风格 B，含 Gemini / ComfyUI / FLUX 套件） |
+| [AI生图风格样本归类表.md](AI生图风格样本归类表.md) | 100 张风格参考图全量索引与 ComfyUI LoRA 清洗表（原图在本地，不入库） |
 | [NAGA画风风格提示词.md](NAGA画风风格提示词.md) | 2026-12-09 定稿的 NAGA 画师风格提示词记忆（头脸麻糬圆颊、针细溶肤齐刘海、双色发光宝石眼、8 大减法微表情；含 Gemini 中英文完整版、头脸/头发/表情模块化注入段与 ComfyUI 套件） |
 | [NAGA风格样本归类表.md](NAGA风格样本归类表.md) | 40 张 NAGA 本地参考图全量索引与 LoRA 清洗种子集（图本身在 `AI_creation_style/naga-style/`，已走 `.git/info/exclude` 忽略、不入库） |
+| [Gemini生图入门.md](Gemini生图入门.md) | Gemini 中文自然语言生图与降像素管线入门（草稿） |
+| [69色试压提示词.md](69色试压提示词.md) | Endesga 64+5（69 色）主色板试压用三张提示词（草稿） |
+| [方案-商店与炼金工坊.md](方案-商店与炼金工坊.md) | 经营侧商店与炼金工坊分级、材料分层与 5 配方详表（讨论中） |
+| [草案-主线开篇剧情.md](草案-主线开篇剧情.md) | 主线开篇剧情系统对齐草案 |
+| [脚本-序章开篇对白.md](脚本-序章开篇对白.md) | 序章开篇 6–8 分钟 Galgame 演出对白稿 |
+| [参考图索引.md](参考图索引.md) | 16 组第三方卡牌卡面的参考索引。**图本身不入库**（12 MB + 版权），在本机 `_local/images/` |
+| [artworks/](artworks/) | **示意图工作目录**——桌面 `artworks` 文件夹的镜像（`.sai2` 源文件 + 导出图），每天 23:00 自动同步。目前有 `餐厅部分示意图`（布局稿初稿）和 `卡面演示` |
+| [调研/美术工具调研索引.md](调研/美术工具调研索引.md) | 2026-11-25 查证 AI 美术工具的检索记录：17 个官方页面的溯源表、结论落在哪份文档 |
+| [归档/游戏理念-20261125.md](归档/游戏理念-20261125.md) | `游戏理念.md` 在 2026-11-25 22:30 那版的快照（按权重重排之前的形态） |
+| [tools/character-prompt-studio/](../tools/character-prompt-studio/) | 人物提示词图鉴 Antigravity 右侧边栏插件（v1.4.0，1160 视觉词条 / 577 实图 / 52 全配图画风 / 120 角色模板）；本体统一放 `tools/` 全队共用，独立仓库见 [Mizuki-77/character-prompt-studio](https://github.com/Mizuki-77/character-prompt-studio) |
 
 > **示意图一律放 [`artworks/`](artworks/)**，别在这个目录根部再放散图——那里是桌面 `artworks` 文件夹的镜像，散图会跟同步内容各存一份、各改一遍，最后不知道哪个是新的。
 > 美术调研的**原始抓取件**（2 MB HTML + 410 KB 提取文本）不入库，留在本机 `_local/调研原始件/`。理由写在索引开头。
