@@ -14,7 +14,7 @@
 
 | 路径 | 内容 |
 |---|---|
-| [characters/](characters/) | **角色立绘最新区**——仅保留最新定稿与有效基准：莉拉 V2 常服/居家服全身（`莉拉-常服立绘-v2.jpg`、`莉拉-居家服立绘-v2.jpg`）、V2 双套 Galgame 半身差分（`lyra-v2-casual-halfbody/`、`lyra-v2-loungewear-halfbody/`）、V2 服装穿脱差分（`lyra-v2-outfit-diffs/`）、R10 风格 B 单独立绘基准（`莉拉-常服单独立绘-风格B.jpg`），厨师长布兰德全身基准（`布兰德-厨师长立绘-v1.jpg`）与 5 表情半身差分（`brand-galgame-halfbody/`），以及采购猎人凯恩双全身基准（`凯恩-猎人战斗立绘-v1.jpg`、`凯恩-平时装立绘-v1.jpg`）与平时装 5 表情半身差分（`kane-daily-halfbody/`） |
+| [characters/](characters/) | **角色立绘最新区**——仅保留最新定稿与有效基准：莉拉 V2 常服/居家服全身（`莉拉-常服立绘-v2.jpg`、`莉拉-居家服立绘-v2.jpg`）、V2 双套 Galgame 半身差分（`lyra-v2-casual-halfbody/`、`lyra-v2-loungewear-halfbody/`）、V2 服装穿脱差分（`lyra-v2-outfit-diffs/`）、R10 风格 B 单独立绘基准（`莉拉-常服单独立绘-风格B.jpg`），厨师长布兰德全身基准（`布兰德-厨师长立绘-v1.jpg`）与 5 表情半身差分（`brand-galgame-halfbody/`），采购猎人凯恩双全身基准（`凯恩-猎人战斗立绘-v1.jpg`、`凯恩-平时装立绘-v1.jpg`）与平时装 5 表情半身差分（`kane-daily-halfbody/`），以及元素法师露米学者全身基准（`露米-学者立绘-v1.jpg`） |
 | [characters/archive/](characters/archive/) | **角色立绘历史与支线归档**——已替代的莉拉 V1 双全身、12-07 统一母风格试稿、V1 常服半身差分（`lyra-galgame-halfbody/`）及独立 NAGA 风格居家服（`lyra-naga-loungewear/`） |
 | [设定-角色总表.md](设定-角色总表.md) | 餐馆常驻（诺亚 / 莉拉 / 布兰德）与肉鸽 4 角色人设及立绘总索引 |
 | [交接-人设与立绘报告.md](交接-人设与立绘报告.md) | 兄妹人设与莉拉 V2 全套立绘落盘清单及出图避坑约束 |
