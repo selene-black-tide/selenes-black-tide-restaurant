@@ -1,0 +1,770 @@
+{
+  "scene": "restaurant_1f",
+  "canvas_size": [
+    2720,
+    1530
+  ],
+  "reference_commit": "03f7085",
+  "asset_mode": "100%_complete_standalone_gemini_hd_sprites",
+  "review_status": "draft_unsatisfied_pending_refinement",
+  "review_note": "制作人（Mizuki）明确标注：对当前版本仍不完全满意（重点待后续精修各独立拆件与原图 1F 视角贴合度与细节），本批仅作阶段性存档，勿视为最终美术定稿。",
+  "layers": {
+    "layer_0_background": {
+      "bg_1f_empty": {
+        "path": "00-background/bg_1f_empty.png",
+        "layer": 0,
+        "w": 2720,
+        "h": 1530,
+        "dx": 0,
+        "dy": 0,
+        "source": "gemini_inplace_pixel_locked"
+      }
+    },
+    "layer_1_dining_lv1_30seats": {
+      "booth_bench_lv1": {
+        "path": "01-dining-lv1/booth_bench_lv1.png",
+        "layer": 1,
+        "w": 1263,
+        "h": 953,
+        "y_sort_pivot_y_local": 945,
+        "canonical_key": "seat_count",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 769.7
+      },
+      "booth_table_lv1": {
+        "path": "01-dining-lv1/booth_table_lv1.png",
+        "layer": 1,
+        "w": 505,
+        "h": 697,
+        "y_sort_pivot_y_local": 689,
+        "canonical_key": "table",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 237.4
+      },
+      "table_round_lv1": {
+        "path": "01-dining-lv1/table_round_lv1.png",
+        "layer": 1,
+        "w": 555,
+        "h": 607,
+        "y_sort_pivot_y_local": 599,
+        "canonical_key": "table",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 260.1
+      },
+      "chair_lv1_front": {
+        "path": "01-dining-lv1/chair_lv1_front.png",
+        "layer": 1,
+        "w": 429,
+        "h": 673,
+        "y_sort_pivot_y_local": 665,
+        "canonical_key": "seat_count",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 266.8
+      },
+      "chair_lv1_back": {
+        "path": "01-dining-lv1/chair_lv1_back.png",
+        "layer": 1,
+        "w": 433,
+        "h": 577,
+        "y_sort_pivot_y_local": 569,
+        "canonical_key": "seat_count",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 235.8
+      },
+      "chair_lv1_side": {
+        "path": "01-dining-lv1/chair_lv1_side.png",
+        "layer": 1,
+        "w": 371,
+        "h": 604,
+        "y_sort_pivot_y_local": 596,
+        "canonical_key": "seat_count",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 140.5
+      }
+    },
+    "layer_1_dining_lv2_40seats": {
+      "booth_bench_lv2": {
+        "path": "02-dining-lv2/booth_bench_lv2.png",
+        "layer": 1,
+        "w": 1266,
+        "h": 950,
+        "y_sort_pivot_y_local": 942,
+        "canonical_key": "seat_count",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 892.6
+      },
+      "booth_table_lv2": {
+        "path": "02-dining-lv2/booth_table_lv2.png",
+        "layer": 1,
+        "w": 546,
+        "h": 697,
+        "y_sort_pivot_y_local": 689,
+        "canonical_key": "table",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 212.5
+      },
+      "table_round_lv2": {
+        "path": "02-dining-lv2/table_round_lv2.png",
+        "layer": 1,
+        "w": 1051,
+        "h": 893,
+        "y_sort_pivot_y_local": 885,
+        "canonical_key": "table",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 276.9
+      },
+      "table_square_lv2": {
+        "path": "02-dining-lv2/table_square_lv2.png",
+        "layer": 1,
+        "w": 1078,
+        "h": 923,
+        "y_sort_pivot_y_local": 915,
+        "canonical_key": "table",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 484.5
+      },
+      "chair_lv2_front": {
+        "path": "02-dining-lv2/chair_lv2_front.png",
+        "layer": 1,
+        "w": 688,
+        "h": 1091,
+        "y_sort_pivot_y_local": 1083,
+        "canonical_key": "seat_count",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 559.5
+      },
+      "chair_lv2_back": {
+        "path": "02-dining-lv2/chair_lv2_back.png",
+        "layer": 1,
+        "w": 672,
+        "h": 913,
+        "y_sort_pivot_y_local": 905,
+        "canonical_key": "seat_count",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 452.8
+      },
+      "chair_lv2_side": {
+        "path": "02-dining-lv2/chair_lv2_side.png",
+        "layer": 1,
+        "w": 589,
+        "h": 981,
+        "y_sort_pivot_y_local": 973,
+        "canonical_key": "seat_count",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 320.0
+      }
+    },
+    "layer_1_dining_shared": {
+      "front_desk": {
+        "path": "03-dining-shared/front_desk.png",
+        "layer": 1,
+        "w": 968,
+        "h": 854,
+        "y_sort_pivot_y_local": 846,
+        "canonical_key": "front_desk",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 548.5
+      },
+      "menu_easel": {
+        "path": "03-dining-shared/menu_easel.png",
+        "layer": 1,
+        "w": 439,
+        "h": 939,
+        "y_sort_pivot_y_local": 931,
+        "canonical_key": "menu_easel",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 360.2
+      },
+      "centerpiece_stand": {
+        "path": "03-dining-shared/centerpiece_stand.png",
+        "layer": 1,
+        "w": 437,
+        "h": 915,
+        "y_sort_pivot_y_local": 907,
+        "canonical_key": "centerpiece_stand",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 493.9
+      },
+      "entrance_plant": {
+        "path": "03-dining-shared/entrance_plant.png",
+        "layer": 1,
+        "w": 546,
+        "h": 658,
+        "y_sort_pivot_y_local": 650,
+        "canonical_key": "entrance_plant",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 403.5
+      },
+      "entrance_stanchion": {
+        "path": "03-dining-shared/entrance_stanchion.png",
+        "layer": 1,
+        "w": 593,
+        "h": 632,
+        "y_sort_pivot_y_local": 624,
+        "canonical_key": "entrance_stanchion",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 146.2
+      },
+      "pass_counter": {
+        "path": "03-dining-shared/pass_counter.png",
+        "layer": 1,
+        "w": 491,
+        "h": 1076,
+        "y_sort_pivot_y_local": 1068,
+        "canonical_key": "pass_counter",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 489.3
+      },
+      "fireplace_body": {
+        "path": "03-dining-shared/fireplace_body.png",
+        "layer": 1,
+        "w": 794,
+        "h": 856,
+        "y_sort_pivot_y_local": 848,
+        "canonical_key": "fireplace",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 613.0
+      },
+      "painting_1_monet": {
+        "path": "03-dining-shared/painting_1_monet.png",
+        "layer": 1,
+        "w": 739,
+        "h": 588,
+        "y_sort_pivot_y_local": 580,
+        "canonical_key": "painting",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 754.6
+      },
+      "painting_2_turner": {
+        "path": "03-dining-shared/painting_2_turner.png",
+        "layer": 1,
+        "w": 740,
+        "h": 588,
+        "y_sort_pivot_y_local": 580,
+        "canonical_key": "painting",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 647.5
+      },
+      "painting_3_vangogh": {
+        "path": "03-dining-shared/painting_3_vangogh.png",
+        "layer": 1,
+        "w": 739,
+        "h": 587,
+        "y_sort_pivot_y_local": 579,
+        "canonical_key": "painting",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 892.3
+      },
+      "painting_4_bierstadt": {
+        "path": "03-dining-shared/painting_4_bierstadt.png",
+        "layer": 1,
+        "w": 739,
+        "h": 587,
+        "y_sort_pivot_y_local": 579,
+        "canonical_key": "painting",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 692.3
+      },
+      "painting_5_aivazovsky": {
+        "path": "03-dining-shared/painting_5_aivazovsky.png",
+        "layer": 1,
+        "w": 739,
+        "h": 588,
+        "y_sort_pivot_y_local": 580,
+        "canonical_key": "painting",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 589.1
+      },
+      "wall_sconce": {
+        "path": "03-dining-shared/wall_sconce.png",
+        "layer": 1,
+        "w": 411,
+        "h": 491,
+        "y_sort_pivot_y_local": 483,
+        "canonical_key": "wall_sconce",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 229.4
+      }
+    },
+    "layer_1_kitchen_modules": {
+      "kitchen_island_bare": {
+        "path": "04-kitchen-modules/kitchen_island_bare.png",
+        "layer": 1,
+        "w": 691,
+        "h": 1283,
+        "y_sort_pivot_y_local": 1275,
+        "canonical_key": "kitchen_island",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 590.0
+      },
+      "kitchen_wall_counter_bare": {
+        "path": "04-kitchen-modules/kitchen_wall_counter_bare.png",
+        "layer": 1,
+        "w": 729,
+        "h": 1315,
+        "y_sort_pivot_y_local": 1307,
+        "canonical_key": "kitchen_wall_counter",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 683.3
+      },
+      "kitchen_hanging_pans": {
+        "path": "04-kitchen-modules/kitchen_hanging_pans.png",
+        "layer": 1,
+        "w": 708,
+        "h": 485,
+        "y_sort_pivot_y_local": 477,
+        "canonical_key": "kitchen_pans",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 261.0
+      },
+      "stove_wall_lv1": {
+        "path": "04-kitchen-modules/stove_wall_lv1.png",
+        "layer": 1,
+        "w": 545,
+        "h": 747,
+        "y_sort_pivot_y_local": 739,
+        "canonical_key": "stove_slot",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 419.0
+      },
+      "hood_lv1": {
+        "path": "04-kitchen-modules/hood_lv1.png",
+        "layer": 1,
+        "w": 563,
+        "h": 952,
+        "y_sort_pivot_y_local": 944,
+        "canonical_key": "stove_hood",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 379.3
+      },
+      "stove_wall_lv3": {
+        "path": "04-kitchen-modules/stove_wall_lv3.png",
+        "layer": 1,
+        "w": 916,
+        "h": 1061,
+        "y_sort_pivot_y_local": 1053,
+        "canonical_key": "stove_slot",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 1091.9
+      },
+      "hood_lv3": {
+        "path": "04-kitchen-modules/hood_lv3.png",
+        "layer": 1,
+        "w": 832,
+        "h": 1082,
+        "y_sort_pivot_y_local": 1074,
+        "canonical_key": "stove_hood",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 737.2
+      },
+      "stove_island_lv3": {
+        "path": "04-kitchen-modules/stove_island_lv3.png",
+        "layer": 1,
+        "w": 793,
+        "h": 1128,
+        "y_sort_pivot_y_local": 1120,
+        "canonical_key": "stove_slot",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 764.6
+      },
+      "stove_wall_lv4": {
+        "path": "04-kitchen-modules/stove_wall_lv4.png",
+        "layer": 1,
+        "w": 764,
+        "h": 940,
+        "y_sort_pivot_y_local": 932,
+        "canonical_key": "stove_slot",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 895.6
+      },
+      "hood_lv4": {
+        "path": "04-kitchen-modules/hood_lv4.png",
+        "layer": 1,
+        "w": 579,
+        "h": 957,
+        "y_sort_pivot_y_local": 949,
+        "canonical_key": "stove_hood",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 501.3
+      },
+      "stove_island_lv4": {
+        "path": "04-kitchen-modules/stove_island_lv4.png",
+        "layer": 1,
+        "w": 721,
+        "h": 1314,
+        "y_sort_pivot_y_local": 1306,
+        "canonical_key": "kitchen_level",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 1051.6
+      }
+    },
+    "layer_2_dynamic_states": {
+      "dish_empty_setting": {
+        "path": "05-dynamic-states/dish_empty_setting.png",
+        "layer": 2,
+        "w": 712,
+        "h": 386,
+        "y_sort_pivot_y_local": 378,
+        "canonical_key": "table",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 205.8
+      },
+      "dish_a_served": {
+        "path": "05-dynamic-states/dish_a_served.png",
+        "layer": 2,
+        "w": 685,
+        "h": 385,
+        "y_sort_pivot_y_local": 377,
+        "canonical_key": "dish_a",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 406.1
+      },
+      "dish_b_served": {
+        "path": "05-dynamic-states/dish_b_served.png",
+        "layer": 2,
+        "w": 631,
+        "h": 406,
+        "y_sort_pivot_y_local": 398,
+        "canonical_key": "dish_b",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 382.6
+      },
+      "dish_c_served": {
+        "path": "05-dynamic-states/dish_c_served.png",
+        "layer": 2,
+        "w": 601,
+        "h": 534,
+        "y_sort_pivot_y_local": 526,
+        "canonical_key": "dish_c",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 322.1
+      },
+      "dish_dirty_plates": {
+        "path": "05-dynamic-states/dish_dirty_plates.png",
+        "layer": 2,
+        "w": 614,
+        "h": 527,
+        "y_sort_pivot_y_local": 519,
+        "canonical_key": "table",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 336.6
+      },
+      "pass_ready_tray": {
+        "path": "05-dynamic-states/pass_ready_tray.png",
+        "layer": 2,
+        "w": 730,
+        "h": 546,
+        "y_sort_pivot_y_local": 538,
+        "canonical_key": "pass_counter",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 435.4
+      },
+      "stove_idle_pot": {
+        "path": "05-dynamic-states/stove_idle_pot.png",
+        "layer": 2,
+        "w": 762,
+        "h": 526,
+        "y_sort_pivot_y_local": 518,
+        "canonical_key": "stove_slot",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 416.1
+      },
+      "stove_cook_fire_normal": {
+        "path": "05-dynamic-states/stove_cook_fire_normal.png",
+        "layer": 2,
+        "w": 760,
+        "h": 553,
+        "y_sort_pivot_y_local": 545,
+        "canonical_key": "stove_slot",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 550.2
+      },
+      "stove_cook_fire_arcane": {
+        "path": "05-dynamic-states/stove_cook_fire_arcane.png",
+        "layer": 2,
+        "w": 755,
+        "h": 576,
+        "y_sort_pivot_y_local": 568,
+        "canonical_key": "kitchen_level",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 600.1
+      },
+      "cooking_steam_puff": {
+        "path": "05-dynamic-states/cooking_steam_puff.png",
+        "layer": 2,
+        "w": 937,
+        "h": 709,
+        "y_sort_pivot_y_local": 701,
+        "canonical_key": "stove_slot",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 121.8
+      },
+      "fx_fireplace_fire_f1": {
+        "path": "05-dynamic-states/fx_fireplace_fire_f1.png",
+        "layer": 2,
+        "w": 468,
+        "h": 671,
+        "y_sort_pivot_y_local": 663,
+        "canonical_key": "ambient_fx",
+        "blend_mode": "additive",
+        "source": "gemini_standalone_hd",
+        "size_kb": 230.9
+      },
+      "fx_fireplace_fire_f2": {
+        "path": "05-dynamic-states/fx_fireplace_fire_f2.png",
+        "layer": 2,
+        "w": 474,
+        "h": 686,
+        "y_sort_pivot_y_local": 678,
+        "canonical_key": "ambient_fx",
+        "blend_mode": "additive",
+        "source": "gemini_standalone_hd",
+        "size_kb": 233.0
+      },
+      "fx_candle_sconce_glow": {
+        "path": "05-dynamic-states/fx_candle_sconce_glow.png",
+        "layer": 2,
+        "w": 772,
+        "h": 763,
+        "y_sort_pivot_y_local": 755,
+        "canonical_key": "ambient_fx",
+        "blend_mode": "additive",
+        "source": "gemini_standalone_hd",
+        "size_kb": 194.9
+      },
+      "fx_green_lamp_glow": {
+        "path": "05-dynamic-states/fx_green_lamp_glow.png",
+        "layer": 2,
+        "w": 778,
+        "h": 763,
+        "y_sort_pivot_y_local": 755,
+        "canonical_key": "ambient_fx",
+        "blend_mode": "additive",
+        "source": "gemini_standalone_hd",
+        "size_kb": 174.1
+      },
+      "kitchen_door_closed": {
+        "path": "05-dynamic-states/kitchen_door_closed.png",
+        "layer": 2,
+        "w": 745,
+        "h": 1173,
+        "y_sort_pivot_y_local": 1165,
+        "canonical_key": "kitchen_door",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 545.4
+      },
+      "kitchen_door_open": {
+        "path": "05-dynamic-states/kitchen_door_open.png",
+        "layer": 2,
+        "w": 745,
+        "h": 1173,
+        "y_sort_pivot_y_local": 1165,
+        "canonical_key": "kitchen_door",
+        "blend_mode": "alpha",
+        "source": "gemini_standalone_hd",
+        "size_kb": 614.7
+      }
+    }
+  },
+  "canonical_layout_slots": {
+    "seat_count_tiers": [
+      30,
+      40
+    ],
+    "stove_slot_range": [
+      1,
+      5
+    ],
+    "kitchen_level_visuals": {
+      "1-2": "lv1_cast_iron",
+      "3": "lv3_brass_copper",
+      "4": "lv4_obsidian_arcane"
+    },
+    "booth_centers": [
+      [
+        650,
+        558
+      ],
+      [
+        925,
+        558
+      ],
+      [
+        1485,
+        558
+      ],
+      [
+        1760,
+        558
+      ]
+    ],
+    "floor_table_centers": {
+      "round_top_left": [
+        1048,
+        762
+      ],
+      "round_mid_left": [
+        846,
+        904
+      ],
+      "round_bot_left": [
+        1048,
+        1054
+      ],
+      "square_top_right": [
+        1392,
+        762
+      ],
+      "round_mid_right": [
+        1596,
+        904
+      ],
+      "square_bot_right": [
+        1392,
+        1054
+      ]
+    },
+    "shared_props": {
+      "front_desk": [
+        326,
+        1142,
+        275
+      ],
+      "menu_easel": [
+        510,
+        1035,
+        118
+      ],
+      "centerpiece_stand": [
+        1214,
+        868,
+        112
+      ],
+      "entrance_plant_left": [
+        975,
+        1288,
+        165
+      ],
+      "entrance_stanchion_left": [
+        1084,
+        1308,
+        76
+      ],
+      "entrance_stanchion_right": [
+        1330,
+        1308,
+        76
+      ],
+      "entrance_plant_right": [
+        1435,
+        1288,
+        165
+      ],
+      "pass_counter": [
+        1930,
+        825,
+        145
+      ],
+      "fireplace_body": [
+        1205,
+        485,
+        255
+      ],
+      "kitchen_hanging_pans": [
+        2272,
+        372,
+        162
+      ],
+      "kitchen_door": [
+        2098,
+        420,
+        182
+      ]
+    },
+    "kitchen_slots": {
+      "island_center": [
+        2210,
+        828,
+        225
+      ],
+      "wall_slot_1": [
+        2385,
+        555,
+        195
+      ],
+      "wall_slot_2": [
+        2438,
+        775,
+        200
+      ],
+      "wall_slot_3": [
+        2492,
+        995,
+        205
+      ],
+      "hood_slot_1": [
+        2430,
+        412,
+        118
+      ],
+      "hood_slot_2": [
+        2488,
+        610,
+        122
+      ],
+      "hood_slot_3": [
+        2540,
+        818,
+        128
+      ]
+    }
+  }
+}
